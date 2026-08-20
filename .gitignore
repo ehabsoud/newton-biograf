@@ -427,23 +427,44 @@ FodyWeavers.xsd
 *.msp
 
 # ============================================
-# Newtons Biograf-tillägg (React/Node + SQLite)
+# Newtons Biograf additions
 # ============================================
 
-# React build-output (byt "client/" om er mapp heter något annat)
+# JetBrains Rider / WebStorm (used on macOS/Linux where full Visual Studio isn't available)
+.idea/
+*.sln.iml
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# React build-output (rename "client/" if your frontend folder is named differently)
 client/build/
 client/dist/
 
-# Fler env-varianter (Vite/CRA skapar ofta flera)
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Additional env variants (Vite/CRA often create several)
 .env.local
 .env.*.local
 
-# ASP.NET Core secrets/config med känslig data
+# ASP.NET Core secrets/config with sensitive data
 appsettings.Development.json
 
-# SQLite: ignorera lokala dev-databaser och WAL-filer.
-# OBS: uppgiften kräver att den slutgiltiga seedade databasen laddas upp,
-# så lägg till den explicit i slutet av projektet med:
+# SQLite: ignore local dev databases and WAL files.
+# NOTE: the assignment requires the final seeded database to be uploaded,
+# so add it explicitly at the end of the project with:
 #   git add -f seed.db
 *.db
 *.db-shm
