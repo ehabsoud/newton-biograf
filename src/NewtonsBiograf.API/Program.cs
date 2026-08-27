@@ -25,12 +25,12 @@ builder.Services.AddScoped(typeof(ICinemaRepository<>), typeof(CinemaRepository<
 
 // Register AuthService
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+
 
 // Register controllers
 builder.Services.AddControllers();
-
-// ---- NYTT: Registrera CORS-policy ----
-
+// ---- CORS ----
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -52,9 +52,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
 // ---- NYTT: Aktivera CORS (måste ligga innan MapControllers) --//
 
 app.UseCors("AllowFrontend");
+
+
 
 // Runs Seeded roles automatically on start 
 if (!EF.IsDesignTime)
