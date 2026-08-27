@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NewtonsBiograf.API.Controllers;
 
@@ -27,5 +28,35 @@ public class AuthController : ControllerBase
         }
 
         return Ok(new { message = "User registered successfully." });
+    }
+
+    // POST: api/auth/staff
+    [Authorize(Roles = "Admin")]
+    [HttpPost("staff")]
+    public async Task<IActionResult> CreateStaff(CreateStaffDto dto)
+    {
+        var result = await _authService.CreateStaffAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+
+        return Ok(new { message = "Staff account created successfully." });
+    }
+
+    // POST: api/auth/role
+    [Authorize(Roles = "Admin")]
+    [HttpPost("role")]
+    public async Task<IActionResult> AssignRole(AssignRoleDto dto)
+    {
+        var result = await _authService.AssignRoleAsync(dto);
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+
+        return Ok(new { message = "Role assigned successfully." });
     }
 }
