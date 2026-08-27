@@ -1,8 +1,8 @@
 import { useState} from "react";
 import { useNavigate } from "react-router-dom";
 
-export defualt function Register() {
-    const [name, setName] = useState("");
+export default function Register() {
+    const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -12,62 +12,61 @@ export defualt function Register() {
         e.preventDefault();
         setError("");
         try {
-            const response = await fetch("http://localhost:8080/api/auth/register", {
+            const response = await fetch("http://localhost:5158/api/auth/register" , {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ name, email, password }),
+                body: JSON.stringify({ fullName: fullName, email: email, password: password }),
             });
             if (!response.ok) {
-                if (response.status === 409) {
-                    throw new Error("Email already exists");
-                }
-                throw new Error("Registration failed");
+               const errorData = await response.json();
+                throw new Error(errorData.message || "Registration failed" );
                     
                 
                 
             }
             navigate("/login");
         } catch (err: any) {
-            setError("Registration failed. Please try again.");
+            setError(err.message || "Registration failed. Please try again.");
         }
     };
 
     return (
         <div>
-            <h1>Register</h1>
+            <h1>Create a account</h1>
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label htmlFor="name">Name:</label>
+                    <label htmlFor="fullName">Name:</label>
                     <input
                         type="text"
-                        id="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        id="fullName"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
                         required
                     />
         </div>
         <div>
-                    <label htmlFor="email">Email:</label>
-                    <input
-                        type="email"
-                        id="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
+                 <label htmlFor="email">Email:</label>
+                 <input
+                     type="email"
+                     id="email"
+                     value={email}
+                     onChange={(e) => setEmail(e.target.value)}
+                     required
                     />
-                </div>
-                <div>
-                    <label htmlFor="password">Password:</label>
-                    <input
-                        type="password"
-                        id="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
+            </div>
+            <div>
+                <label htmlFor="password">Password:</label>
+                <input
+                     type="password"
+                     id="password"
+                     value={password}
+                     onChange={(e) => setPassword(e.target.value)}
+                     minLength={6}
+                     required
                     />
-                </div>
+            </div>
                 {error && <p style={{ color: "red" }}>{error}</p>}
                 <button type="submit">Register</button>
             </form>

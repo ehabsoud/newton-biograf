@@ -1,3 +1,53 @@
-<AuthProvider>
-  <App />
-</AuthProvider>
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Navbar from "./components/Navbar"; 
+import Home from "./pages/HomePage";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Admin from "./pages/AdminDashboard";
+import BookingPage from "./pages/BookingPage";
+import MoviesPage from "./pages/MoviesPage";
+import ProfilePage from "./pages/ProfilePage";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+      <Navbar /> 
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/movies" element={<MoviesPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/booking"
+            element={
+              <ProtectedRoute>
+                <BookingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireRole="Admin">
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;

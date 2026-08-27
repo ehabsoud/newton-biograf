@@ -13,7 +13,7 @@ export default function Login() {
         e.preventDefault();
         setError("");
         try {
-            const response = await fetch("http://localhost:8080/api/auth/login", {
+            const response = await fetch("http://localhost:5158/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -32,7 +32,7 @@ export default function Login() {
     };
     return (
         <div>
-            <h> Login </h>
+            <h1> Login </h1>
 
             <form onSubmit={handeleSubmit}>
                 <div>
@@ -55,7 +55,7 @@ export default function Login() {
                         required
                     />
                 </div>
-                {error &&  <p style ={{color: "red"}}>{error}</p>}
+                {error && <p style ={{color: "red"}}>{error}</p>}
                 <button type="submit">Login</button>
             </form>
         </div>
