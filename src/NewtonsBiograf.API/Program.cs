@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NewtonsBiograf.API.Data;
 using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.Models;
+using NewtonsBiograf.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,12 @@ builder.Services.AddIdentity<User, IdentityRole>()
 
 //Register Repository 
 builder.Services.AddScoped(typeof(ICinemaRepository<>), typeof(CinemaRepository<>));
+
+// Register AuthService
+builder.Services.AddScoped<AuthService>();
+
+// Register controllers
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -43,5 +50,7 @@ if (!EF.IsDesignTime)
         await DbInitializer.SeedRolesAsync(roleManager);
     }
 }
+
+app.MapControllers();
 
 app.Run();
