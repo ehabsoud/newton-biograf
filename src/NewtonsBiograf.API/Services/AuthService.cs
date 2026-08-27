@@ -47,7 +47,7 @@ public class AuthService
 
         if (result.Succeeded)
         {
-            await _userManager.AddToRoleAsync(user, "Staff");
+            await _userManager.AddToRoleAsync(user, UserRoles.Staff);
         }
 
         return result;

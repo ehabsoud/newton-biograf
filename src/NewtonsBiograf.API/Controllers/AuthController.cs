@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace NewtonsBiograf.API.Controllers;
 
@@ -30,6 +31,7 @@ public class AuthController : ControllerBase
     }
 
     // POST: api/auth/staff
+    [Authorize(Roles = "Admin")]
     [HttpPost("staff")]
     public async Task<IActionResult> CreateStaff(CreateStaffDto dto)
     {
@@ -44,6 +46,7 @@ public class AuthController : ControllerBase
     }
 
     // POST: api/auth/role
+    [Authorize(Roles = "Admin")]
     [HttpPost("role")]
     public async Task<IActionResult> AssignRole(AssignRoleDto dto)
     {
