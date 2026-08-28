@@ -7,6 +7,7 @@ export default function Navbar() {
       <Link to="/movies">Filmer</Link>
       <Link to="/login">Logga in</Link>
       <Link to="/register">Registrera</Link>
+     
     </nav>
   );
 }

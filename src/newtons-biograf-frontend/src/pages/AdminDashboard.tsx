@@ -9,10 +9,15 @@ export default function AdminDashboard() {
   const [success, setSuccess] = useState("");
   const { token } = useAuth();
 
+  const [roleEmail, setRoleEmail] = useState("");
+  const [role, setRole] = useState("");
+  const [roleError, setRoleError] = useState("");
+  const [roleSuccess, setRoleSuccess] = useState("");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
+    setRoleError("");
+    setRoleSuccess("");
     try {
       const response = await fetch("http://localhost:5158/api/auth/staff", {
         method: "POST",
@@ -32,6 +37,30 @@ export default function AdminDashboard() {
       setPassword("");
     } catch (err: any) {
       setError(err.message || "Registration failed. Please try again.");
+    }
+  };
+  const handleRoleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch("http://localhost:5158/api/auth/role", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ email:  roleEmail, role }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Role assignment failed");
+      }
+      
+      setRoleSuccess(`Role changed to ${role} for ${roleEmail}`);
+      setRoleEmail("");
+    } catch (err: any) {
+      setRoleError(err.message || "Role assignment failed. Please try again.");
     }
   };
    return (
@@ -74,7 +103,41 @@ export default function AdminDashboard() {
           </div>
           {error && <p style={{ color: "red" }}>{error}</p>}
           {success && <p style={{ color: "green" }}>{success}</p>}
-          <button type="submit"> Create account</button>
+          <button type="submit">Create account</button>
+        </form>
       </section>
-      /* lägg till personalista här när backend har en get-endpoint */
+      <section>
+        <h2>Change role for an account</h2>
+        <form onSubmit={handleRoleSubmit}>
+          <div>
+            <label htmlFor="roleEmail">Email (the account to be changed):</label>
+            <input
+              type="email"
+              id="roleEmail"
+              value={roleEmail}
+              onChange={(e) => setRoleEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="role">New Role:</label>
+            <select
+              id="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              required
+            >
+              <option value="">Select a role</option>
+              <option value="Admin">Admin</option>
+              <option value="Staff">Staff</option>
+              <option value="Customer">Customer</option>
+            </select>
+          </div>
+          {roleError && <p style={{ color: "red" }}>{roleError}</p>}
+          {roleSuccess && <p style={{ color: "green" }}>{roleSuccess}</p>}
+          <button type="submit">Change Role</button>
+        </form>
+      </section>
     </div>
+  );
+}

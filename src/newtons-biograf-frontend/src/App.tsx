@@ -20,6 +20,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/movies" element={<MoviesPage />} />
+          <Route path="/admin" element={<Admin />} />
           <Route
             path="/profile"
             element={
@@ -36,14 +37,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute requireRole="Admin">
-                <Admin />
-              </ProtectedRoute>
-            }
-          />
+          
         </Routes>
       </AuthProvider>
     </BrowserRouter>
