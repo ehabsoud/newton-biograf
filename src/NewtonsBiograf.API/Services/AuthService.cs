@@ -7,12 +7,44 @@ namespace NewtonsBiograf.API.Services;
 public class AuthService
 {
     private readonly UserManager<User> _userManager;
+    private readonly SignInManager<User> _signInManager;
+    private readonly ITokenService _tokenService;
 
-    public AuthService(UserManager<User> userManager)
+    public AuthService(
+        UserManager<User> userManager,
+        SignInManager<User> signInManager,
+        ITokenService tokenService)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
+        _tokenService = tokenService;
     }
+    
+    // Authenticates user and returns JWT token
+    public async Task<object?> LoginAsync(LoginDto dto)
+    {
+        var user = await _userManager.FindByEmailAsync(dto.Email);
+        if (user == null)
+        {
+            return null;
+        }
 
+        var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
+        if (!result.Succeeded)
+        {
+            return null;
+        }
+
+        var token = await _tokenService.GenerateTokenAsync(user);
+
+        return new
+        {
+            token,
+            email = user.Email,
+            fullName = user.FullName
+        };
+    }
+    
     // Registers a new customer account
     public async Task<IdentityResult> RegisterAsync(UserRegisterDto dto)
     {
