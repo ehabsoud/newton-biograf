@@ -23,7 +23,7 @@ builder.Services.AddIdentity<User, IdentityRole>()
 //Register Repository 
 builder.Services.AddScoped(typeof(ICinemaRepository<>), typeof(CinemaRepository<>));
 
-// Register AuthService
+// Register Services
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
 
