@@ -15,6 +15,25 @@ public class AuthController : ControllerBase
     {
         _authService = authService;
     }
+    
+    // POST: api/auth/login
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDto dto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var result = await _authService.LoginAsync(dto);
+
+        if (result == null)
+        {
+            return Unauthorized(new { message = "Invalid email or password." });
+        }
+
+        return Ok(result);
+    }
 
     // POST: api/auth/register
     [HttpPost("register")]
