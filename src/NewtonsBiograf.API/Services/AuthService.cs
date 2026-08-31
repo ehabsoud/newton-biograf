@@ -101,4 +101,36 @@ public class AuthService
 
         return await _userManager.AddToRoleAsync(user, dto.Role);
     }
+    
+    public async Task<List<StaffDto>> GetStaffAsync()
+    {
+        var staff = await _userManager.GetUsersInRoleAsync(UserRoles.Staff);
+        var admins = await _userManager.GetUsersInRoleAsync(UserRoles.Admin);
+
+        var result = new List<StaffDto>();
+
+        foreach (var user in staff)
+        {
+            result.Add(new StaffDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                Role = UserRoles.Staff
+            });
+        }
+
+        foreach (var user in admins)
+        {
+            result.Add(new StaffDto
+            {
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email ?? string.Empty,
+                Role = UserRoles.Admin
+            });
+        }
+
+        return result;
+    }
 }
