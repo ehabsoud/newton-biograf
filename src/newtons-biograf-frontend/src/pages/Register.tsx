@@ -1,4 +1,5 @@
 import { useState} from "react";
+import { registerUser } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 import bgImage from "../images/002.jpg";
 
@@ -12,21 +13,9 @@ export default function Register() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+    
         try {
-            const response = await fetch("http://localhost:5158/api/auth/register" , {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ fullName: fullName, email: email, password: password }),
-            });
-            if (!response.ok) {
-                const errorData = await response.json();
-                const errorMessage = Array.isArray(errorData)
-                  ? errorData.map((err: any) => err.description).join(" ")
-                  : errorData.message || "Registration failed";
-                throw new Error(errorMessage);
-            }
+            await registerUser({ fullName, email, password });
             navigate("/login");
         } catch (err: any) {
             setError(err.message || "Registration failed. Please try again.");

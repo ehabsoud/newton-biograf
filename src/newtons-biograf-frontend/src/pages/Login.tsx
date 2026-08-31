@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { loginUser } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import bgImage from "../images/002.jpg";
@@ -10,25 +11,16 @@ export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    const handeleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+    
         try {
-            const response = await fetch("http://localhost:5158/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ email, password }),
-            });
-            if (!response.ok) {
-                throw new Error("incorret email or password");
-            }
-            const data = await response.json();
-            login(data.token, data.role);
+            const data = await loginUser({ email, password });
+            login(data.token, data.email); // OBS: role finns inte i svaret, se tidigare diskussion
             navigate("/");
-        } catch (err) {
-            setError("login failed. please check your email and password");
+        } catch (err: any) {
+            setError(err.message || "Login failed. Please try again.");
         }
     };
     return (
@@ -38,7 +30,7 @@ export default function Login() {
             <h1 style={styles.title}>Welcome</h1>
                 <p style={styles.subtitle}>Please login to continue</p>
 
-                <form onSubmit={handeleSubmit} style={styles.form}>
+                <form onSubmit={handleSubmit} style={styles.form}>
                     <div style={styles.field}>
                         <label htmlFor="email" style={styles.label}>Email:</label>
                         <input

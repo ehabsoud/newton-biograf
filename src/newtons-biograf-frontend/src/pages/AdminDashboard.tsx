@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { apiFetch } from "../services/api";
+import { createStaff, assignRole } from "../services/authService";
 
 export default function AdminDashboard() {
   const [fullName, setFullName] = useState("");
@@ -21,20 +21,7 @@ export default function AdminDashboard() {
     setSuccess("");
 
     try {
-      const response = await apiFetch(
-        "/auth/staff",
-        {
-          method: "POST",
-          body: JSON.stringify({ fullName, email, password }),
-        },
-        token,
-        handleSessionExpired
-      );
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `Request failed with status ${response.status}`);
-      }
+      await createStaff({ fullName, email, password }, token, handleSessionExpired);
 
       setSuccess("User registered successfully!");
       setFullName("");
@@ -51,20 +38,7 @@ export default function AdminDashboard() {
     setRoleSuccess("");
 
     try {
-      const response = await apiFetch(
-        "/auth/role",
-        {
-          method: "POST",
-          body: JSON.stringify({ email: roleEmail, role }),
-        },
-        token,
-        handleSessionExpired
-      );
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `Request failed with status ${response.status}`);
-      }
+      await assignRole({ email: roleEmail, role }, token, handleSessionExpired);
 
       setRoleSuccess(`Role changed to ${role} for ${roleEmail}`);
       setRoleEmail("");
