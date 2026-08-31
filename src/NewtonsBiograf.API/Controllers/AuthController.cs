@@ -78,4 +78,13 @@ public class AuthController : ControllerBase
 
         return Ok(new { message = "Role assigned successfully." });
     }
+
+	// GET: api/auth/staff
+	[Authorize(Roles = "Admin")]
+	[HttpGet("staff")]
+	public async Task<IActionResult> GetStaff()
+	{
+    	var staff = await _authService.GetStaffAsync();
+    	return Ok(staff);
+	}
 }
