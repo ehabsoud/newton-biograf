@@ -85,7 +85,10 @@ public class AuthService
         return result;
     }
 
-    // Assigns a role to an existing user
+    // Assigns a role to an existing user, replacing any role(s) they already have.
+    // AddToRoleAsync alone would stack roles instead of replacing them - e.g. a
+    // Customer promoted to Admin would keep the Customer role too, and
+    // LoginAsync's roles.FirstOrDefault() could then return either one.
     public async Task<IdentityResult> AssignRoleAsync(AssignRoleDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email);
@@ -97,6 +100,16 @@ public class AuthService
                 {
                     Description = "User not found."
                 });
+        }
+
+        var currentRoles = await _userManager.GetRolesAsync(user);
+        if (currentRoles.Count > 0)
+        {
+            var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
+            if (!removeResult.Succeeded)
+            {
+                return removeResult;
+            }
         }
 
         return await _userManager.AddToRoleAsync(user, dto.Role);
