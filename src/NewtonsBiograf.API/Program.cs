@@ -30,8 +30,20 @@ builder.Services.AddScoped(typeof(ICinemaRepository<>), typeof(CinemaRepository<
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
 
+
 // Register controllers
 builder.Services.AddControllers();
+// ---- CORS ----
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 
 // Register JWT Token Service
 builder.Services.AddScoped<ITokenService, JwtService>();
@@ -68,8 +80,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+
+
+app.UseCors("AllowFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
+
 
 
 // Runs Seeded roles automatically on start 
