@@ -18,22 +18,22 @@ public class AuthController : ControllerBase
     
     // POST: api/auth/login
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginDto dto)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
+	public async Task<IActionResult> Login([FromBody] LoginDto dto)
+	{
+    	if (string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
+    	{
+        	return BadRequest(new { message = "Invalid email or password." });
+    	}
 
-        var result = await _authService.LoginAsync(dto);
+    	var result = await _authService.LoginAsync(dto);
 
-        if (result == null)
-        {
-            return Unauthorized(new { message = "Invalid email or password." });
-        }
+    	if (result == null)
+    	{
+        	return Unauthorized(new { message = "Invalid email or password." });
+    	}
 
-        return Ok(result);
-    }
+    	return Ok(result);
+	}
 
     // POST: api/auth/register
     [HttpPost("register")]
