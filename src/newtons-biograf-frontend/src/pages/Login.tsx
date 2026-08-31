@@ -3,6 +3,11 @@ import { loginUser } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import bgImage from "../images/002.jpg";
+import { jwtDecode } from "jwt-decode";
+
+interface DecodedToken {
+    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": string;
+}
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -14,20 +19,23 @@ export default function Login() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
-    
+
         try {
             const data = await loginUser({ email, password });
-            login(data.token, data.email); // OBS: role finns inte i svaret, se tidigare diskussion
+            const decoded = jwtDecode<DecodedToken>(data.token);
+            const role = decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
+            login(data.token, role);
             navigate("/");
         } catch (err: any) {
             setError(err.message || "Login failed. Please try again.");
         }
     };
+
     return (
         <div style={styles.page}>
             <div style={styles.overlay}></div>
             <div style={styles.card}>
-            <h1 style={styles.title}>Welcome</h1>
+                <h1 style={styles.title}>Welcome</h1>
                 <p style={styles.subtitle}>Please login to continue</p>
 
                 <form onSubmit={handleSubmit} style={styles.form}>
@@ -68,6 +76,7 @@ export default function Login() {
         </div>
     );
 }
+
 const styles: { [key: string]: React.CSSProperties } = {
     page: {
         position: "fixed",

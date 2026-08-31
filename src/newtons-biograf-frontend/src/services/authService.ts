@@ -112,3 +112,29 @@ export async function assignRole(
     throw new Error(text || `Request failed with status ${response.status}`);
   }
 }
+// ---- Get staff list (admin only) ----
+export interface StaffMember {
+    id: string;
+    fullName: string;
+    email: string;
+    role: string;
+  }
+  
+  export async function getStaffList(
+    token: string | null,
+    onSessionExpired?: () => void
+  ): Promise<StaffMember[]> {
+    const response = await apiFetch(
+      "/auth/staff",
+      { method: "GET" },
+      token,
+      onSessionExpired
+    );
+  
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(text || `Request failed with status ${response.status}`);
+    }
+  
+    return response.json();
+  }

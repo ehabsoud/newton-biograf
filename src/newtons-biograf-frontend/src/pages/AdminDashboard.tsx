@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { createStaff, assignRole } from "../services/authService";
+import { createStaff, assignRole, getStaffList, StaffMember } from "../services/authService";
 
 export default function AdminDashboard() {
   const [fullName, setFullName] = useState("");
@@ -15,6 +15,23 @@ export default function AdminDashboard() {
   const [roleError, setRoleError] = useState("");
   const [roleSuccess, setRoleSuccess] = useState("");
 
+  const [staffList, setStaffList] = useState<StaffMember[]>([]);
+  const [staffListError, setStaffListError] = useState("");
+
+  const loadStaffList = async () => {
+    setStaffListError("");
+    try {
+      const list = await getStaffList(token, handleSessionExpired);
+      setStaffList(list);
+    } catch (err: any) {
+      setStaffListError(err.message || "Failed to load staff list.");
+    }
+  };
+
+  useEffect(() => {
+    loadStaffList();
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -27,6 +44,7 @@ export default function AdminDashboard() {
       setFullName("");
       setEmail("");
       setPassword("");
+      loadStaffList();
     } catch (err: any) {
       setError(err.message || "Registration failed. Please try again.");
     }
@@ -42,6 +60,7 @@ export default function AdminDashboard() {
 
       setRoleSuccess(`Role changed to ${role} for ${roleEmail}`);
       setRoleEmail("");
+      loadStaffList();
     } catch (err: any) {
       setRoleError(err.message || "Role assignment failed. Please try again.");
     }
@@ -93,6 +112,29 @@ export default function AdminDashboard() {
 
           <button type="submit">Create account</button>
         </form>
+      </section>
+
+      <section>
+        <h2>Staff list</h2>
+        {staffListError && <p style={{ color: "red" }}>{staffListError}</p>}
+        <table border={1} cellPadding={8} style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {staffList.map((member) => (
+              <tr key={member.id}>
+                <td>{member.fullName}</td>
+                <td>{member.email}</td>
+                <td>{member.role}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section>
