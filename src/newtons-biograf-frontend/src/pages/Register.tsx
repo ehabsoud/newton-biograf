@@ -21,11 +21,11 @@ export default function Register() {
                 body: JSON.stringify({ fullName: fullName, email: email, password: password }),
             });
             if (!response.ok) {
-               const errorData = await response.json();
-                throw new Error(errorData.message || "Registration failed" );
-                    
-                
-                
+                const errorData = await response.json();
+                const errorMessage = Array.isArray(errorData)
+                  ? errorData.map((err: any) => err.description).join(" ")
+                  : errorData.message || "Registration failed";
+                throw new Error(errorMessage);
             }
             navigate("/login");
         } catch (err: any) {
