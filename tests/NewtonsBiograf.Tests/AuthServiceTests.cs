@@ -131,4 +131,52 @@ public class AuthServiceTests
         Assert.Contains(result.Errors, e => e.Code == "DuplicateEmail");
         userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
     }
+    
+    [Fact]
+    public async Task CreateStaffAsync_WithValidData_AssignsStaffRole()
+    {
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock
+            .Setup(u => u.CreateAsync(It.IsAny<User>(), "ValidPassword123!"))
+            .ReturnsAsync(IdentityResult.Success);
+        userManagerMock
+            .Setup(u => u.AddToRoleAsync(It.IsAny<User>(), UserRoles.Staff))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new CreateStaffDto { FullName = "Ny Personal", Email = "nypersonal@test.com", Password = "ValidPassword123!" };
+
+        var result = await authService.CreateStaffAsync(dto);
+
+        Assert.True(result.Succeeded);
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), UserRoles.Staff), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateStaffAsync_WithDuplicateEmail_ReturnsFailedResult()
+    {
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock
+            .Setup(u => u.CreateAsync(It.IsAny<User>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "DuplicateEmail",
+                Description = "Email 'dubbelpersonal@test.com' is already taken."
+            }));
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new CreateStaffDto { FullName = "Dubbel Personal", Email = "dubbelpersonal@test.com", Password = "ValidPassword123!" };
+
+        var result = await authService.CreateStaffAsync(dto);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Errors, e => e.Code == "DuplicateEmail");
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
+    }
 }
