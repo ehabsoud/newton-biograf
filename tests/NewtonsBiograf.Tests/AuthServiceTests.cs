@@ -83,4 +83,52 @@ public class AuthServiceTests
 
         Assert.Null(result);
     }
+    
+    [Fact]
+    public async Task RegisterAsync_WithValidData_AssignsCustomerRole()
+    {
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock
+            .Setup(u => u.CreateAsync(It.IsAny<User>(), "ValidPassword123!"))
+            .ReturnsAsync(IdentityResult.Success);
+        userManagerMock
+            .Setup(u => u.AddToRoleAsync(It.IsAny<User>(), UserRoles.Customer))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new UserRegisterDto { FullName = "Ny Kund", Email = "nykund@test.com", Password = "ValidPassword123!" };
+
+        var result = await authService.RegisterAsync(dto);
+
+        Assert.True(result.Succeeded);
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), UserRoles.Customer), Times.Once);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WithDuplicateEmail_ReturnsFailedResult()
+    {
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock
+            .Setup(u => u.CreateAsync(It.IsAny<User>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "DuplicateEmail",
+                Description = "Email 'dubbel@test.com' is already taken."
+            }));
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new UserRegisterDto { FullName = "Dubbel Konto", Email = "dubbel@test.com", Password = "ValidPassword123!" };
+
+        var result = await authService.RegisterAsync(dto);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Errors, e => e.Code == "DuplicateEmail");
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
+    }
 }
