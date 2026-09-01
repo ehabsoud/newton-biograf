@@ -37,11 +37,18 @@ public class AuthService
 
         var token = await _tokenService.GenerateTokenAsync(user);
 
+        // The frontend needs the role to gate admin-only routes (e.g. ProtectedRoute's
+        // requireRole check) - without it, role-based redirects can never match.
+        // Users are only ever assigned one role by this API, so the first is enough.
+        var roles = await _userManager.GetRolesAsync(user);
+        var role = roles.FirstOrDefault() ?? string.Empty;
+
         return new
         {
             token,
             email = user.Email,
-            fullName = user.FullName
+            fullName = user.FullName,
+            role
         };
     }
     

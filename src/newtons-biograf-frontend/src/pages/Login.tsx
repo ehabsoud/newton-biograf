@@ -3,11 +3,6 @@ import { loginUser } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import bgImage from "../images/002.jpg";
-import { jwtDecode } from "jwt-decode";
-
-interface DecodedToken {
-    "http://schemas.microsoft.com/ws/2008/06/identity/claims/role": string;
-}
 
 export default function Login() {
     const [email, setEmail] = useState("");
@@ -22,9 +17,7 @@ export default function Login() {
 
         try {
             const data = await loginUser({ email, password });
-            const decoded = jwtDecode<DecodedToken>(data.token);
-            const role = decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
-            login(data.token, role);
+            login(data.token, data.role);
             navigate("/");
         } catch (err: any) {
             setError(err.message || "Login failed. Please try again.");
