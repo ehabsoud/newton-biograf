@@ -131,4 +131,102 @@ public class AuthServiceTests
         Assert.Contains(result.Errors, e => e.Code == "DuplicateEmail");
         userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
     }
+    
+    [Fact]
+    public async Task AssignRoleAsync_WithExistingRoles_RemovesOldRolesBeforeAssigningNew()
+    {
+        var user = new User { Id = "user-3", Email = "kund@test.com", UserName = "kund@test.com", FullName = "Kund Testsson" };
+        var currentRoles = new List<string> { "Customer" };
+
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock.Setup(u => u.FindByEmailAsync(user.Email)).ReturnsAsync(user);
+        userManagerMock.Setup(u => u.GetRolesAsync(user)).ReturnsAsync(currentRoles);
+        userManagerMock
+            .Setup(u => u.RemoveFromRolesAsync(user, currentRoles))
+            .ReturnsAsync(IdentityResult.Success);
+        userManagerMock
+            .Setup(u => u.AddToRoleAsync(user, "Admin"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new AssignRoleDto { Email = user.Email, Role = "Admin" };
+
+        var result = await authService.AssignRoleAsync(dto);
+
+        Assert.True(result.Succeeded);
+        userManagerMock.Verify(u => u.RemoveFromRolesAsync(user, currentRoles), Times.Once);
+        userManagerMock.Verify(u => u.AddToRoleAsync(user, "Admin"), Times.Once);
+    }
+
+    [Fact]
+    public async Task AssignRoleAsync_WithNoExistingRoles_SkipsRemovalAndAssignsRole()
+    {
+        var user = new User { Id = "user-4", Email = "ny@test.com", UserName = "ny@test.com", FullName = "Ny Testsson" };
+
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock.Setup(u => u.FindByEmailAsync(user.Email)).ReturnsAsync(user);
+        userManagerMock.Setup(u => u.GetRolesAsync(user)).ReturnsAsync(new List<string>());
+        userManagerMock
+            .Setup(u => u.AddToRoleAsync(user, "Staff"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new AssignRoleDto { Email = user.Email, Role = "Staff" };
+
+        var result = await authService.AssignRoleAsync(dto);
+
+        Assert.True(result.Succeeded);
+        userManagerMock.Verify(u => u.RemoveFromRolesAsync(It.IsAny<User>(), It.IsAny<IEnumerable<string>>()), Times.Never);
+        userManagerMock.Verify(u => u.AddToRoleAsync(user, "Staff"), Times.Once);
+    }
+
+    [Fact]
+    public async Task AssignRoleAsync_WithNonExistentUser_ReturnsFailedResult()
+    {
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock.Setup(u => u.FindByEmailAsync("finnsinte@test.com")).ReturnsAsync((User?)null);
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new AssignRoleDto { Email = "finnsinte@test.com", Role = "Admin" };
+
+        var result = await authService.AssignRoleAsync(dto);
+
+        Assert.False(result.Succeeded);
+        Assert.Contains(result.Errors, e => e.Description == "User not found.");
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AssignRoleAsync_WhenRemoveFails_ReturnsFailureWithoutAssigningNewRole()
+    {
+        var user = new User { Id = "user-5", Email = "problem@test.com", UserName = "problem@test.com", FullName = "Problem Testsson" };
+        var currentRoles = new List<string> { "Customer" };
+
+        var userManagerMock = CreateMockUserManager();
+        userManagerMock.Setup(u => u.FindByEmailAsync(user.Email)).ReturnsAsync(user);
+        userManagerMock.Setup(u => u.GetRolesAsync(user)).ReturnsAsync(currentRoles);
+        userManagerMock
+            .Setup(u => u.RemoveFromRolesAsync(user, currentRoles))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Could not remove roles." }));
+
+        var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
+        var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+
+        var dto = new AssignRoleDto { Email = user.Email, Role = "Admin" };
+
+        var result = await authService.AssignRoleAsync(dto);
+
+        Assert.False(result.Succeeded);
+        userManagerMock.Verify(u => u.AddToRoleAsync(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
+    }
 }
