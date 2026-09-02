@@ -1,7 +1,5 @@
 import { apiFetch } from "./api";
 
-const API_URL = "http://localhost:5158/api/Movies";
-
 export interface Movie {
   id: number;
   title: string;
@@ -35,7 +33,7 @@ async function parseErrorMessage(response: Response): Promise<string> {
 
 // ---- List movies (public, no auth required) ----
 export async function getMovies(): Promise<Movie[]> {
-  const response = await fetch(API_URL);
+  const response = await apiFetch("/Movies");
   if (!response.ok) {
     throw new Error(`Failed to load movies (status ${response.status})`);
   }

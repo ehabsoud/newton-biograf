@@ -152,6 +152,7 @@ export default function AdminMovies() {
               onChange={(e) =>
                 setForm({ ...form, durationMinutes: Number(e.target.value) })
               }
+              onFocus={(e) => e.target.select()}
               min={1}
               max={600}
               required
@@ -167,6 +168,7 @@ export default function AdminMovies() {
               onChange={(e) =>
                 setForm({ ...form, ageRating: Number(e.target.value) })
               }
+              onFocus={(e) => e.target.select()}
               min={0}
               max={18}
               required
