@@ -1,5 +1,6 @@
 namespace NewtonsBiograf.API.Models;
 
+<<<<<<< HEAD
 public enum SeatType
 {
     Standard,
@@ -15,5 +16,7 @@ public class Seat
     public bool IsAvailable { get; set; } = true;
 
    public int AuditoriumId { get; set; }
-   public Auditorium? Auditorium { get; set; }
+   public Auditorium  Auditorium { get; set; }=null!;
+   public ICollection<BookingSeat> BookingSeats { get; set; } = new List<BookingSeat>();
+
 }

@@ -1,0 +1,100 @@
+import { apiFetch } from "./api";
+
+export interface Movie {
+  id: number;
+  title: string;
+  description: string;
+  durationMinutes: number;
+  genre: string;
+  ageRating: number;
+}
+
+export type MovieInput = Omit<Movie, "id">;
+
+// Reads validation errors out of ASP.NET Core's ValidationProblemDetails shape
+// ({ errors: { Field: ["message"] } }) so the form can show a real message
+// instead of the raw JSON body.
+async function parseErrorMessage(response: Response): Promise<string> {
+  const text = await response.text();
+  try {
+    const data = JSON.parse(text);
+    const firstError = data?.errors && Object.values(data.errors)[0];
+    if (Array.isArray(firstError) && firstError.length > 0) {
+      return firstError[0];
+    }
+    if (data?.message) {
+      return data.message;
+    }
+  } catch {
+    // Not JSON - fall through and use the raw text below.
+  }
+  return text || `Request failed with status ${response.status}`;
+}
+
+// ---- List movies (public, no auth required) ----
+export async function getMovies(): Promise<Movie[]> {
+  const response = await apiFetch("/Movies");
+  if (!response.ok) {
+    throw new Error(`Failed to load movies (status ${response.status})`);
+  }
+  return response.json();
+}
+
+// ---- Create movie (admin only) ----
+export async function createMovie(
+  data: MovieInput,
+  token: string | null,
+  onSessionExpired?: () => void
+): Promise<Movie> {
+  const response = await apiFetch(
+    "/Movies",
+    { method: "POST", body: JSON.stringify(data) },
+    token,
+    onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+}
+
+// ---- Update movie (admin only) ----
+export async function updateMovie(
+  id: number,
+  data: MovieInput,
+  token: string | null,
+  onSessionExpired?: () => void
+): Promise<Movie> {
+  const response = await apiFetch(
+    `/Movies/${id}`,
+    { method: "PUT", body: JSON.stringify(data) },
+    token,
+    onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+}
+
+// ---- Delete movie (admin only) ----
+export async function deleteMovie(
+  id: number,
+  token: string | null,
+  onSessionExpired?: () => void
+): Promise<void> {
+  const response = await apiFetch(
+    `/Movies/${id}`,
+    { method: "DELETE" },
+    token,
+    onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { createStaff, assignRole, getStaffList, StaffMember } from "../services/authService";
 
@@ -69,6 +70,9 @@ export default function AdminDashboard() {
   return (
     <div>
       <h1>Personnel Management</h1>
+      <p>
+        <Link to="/admin/movies">Go to Movie Management &rarr;</Link>
+      </p>
 
       <section>
         <h2>Create new staff account</h2>
