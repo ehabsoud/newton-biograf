@@ -1,6 +1,4 @@
 namespace NewtonsBiograf.API.Models;
-
-<<<<<<< HEAD
 public enum SeatType
 {
     Standard,
