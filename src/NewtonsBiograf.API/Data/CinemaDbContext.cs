@@ -8,8 +8,9 @@ public class CinemaDbContext : IdentityDbContext<User>
 {
     public CinemaDbContext(DbContextOptions<CinemaDbContext> options) : base(options)
     {
-
     }
 
     public DbSet<Movie> Movies { get; set; }
+    public DbSet<Auditorium> Auditoriums { get; set; }
+    public DbSet<Seat> Seats { get; set; }
 }
