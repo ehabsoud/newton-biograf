@@ -34,6 +34,22 @@ public class BookingService
             return null;
         }
 
+        // NEW: Gets already booked seats for this showtime
+        var bookings = await _bookingRepository.GetAllAsync();
+        var bookingSeats = await _bookingSeatRepository.GetAllAsync();
+
+        var activeBookingIds = bookings
+            .Where(booking =>
+                booking.ShowtimeId == dto.ShowtimeId &&
+                booking.Status != "Cancelled")
+            .Select(booking => booking.Id)
+            .ToHashSet();
+
+        var bookedSeatIds = bookingSeats
+            .Where(bookingSeat => activeBookingIds.Contains(bookingSeat.BookingId))
+            .Select(bookingSeat => bookingSeat.SeatId)
+            .ToHashSet();
+
         var booking = new Booking
         {
             UserId = userId,
@@ -46,7 +62,10 @@ public class BookingService
         {
             var seat = await _seatRepository.GetByIdAsync(seatId);
 
-            if (seat == null)
+            // CHANGED: Validates auditorium and prevents double booking
+            if (seat == null ||
+                seat.AuditoriumId != showtime.AuditoriumId ||
+                bookedSeatIds.Contains(seat.Id))
             {
                 return null;
             }
@@ -57,6 +76,7 @@ public class BookingService
                 Price = showtime.BasePrice
             });
         }
+
         await _bookingRepository.AddAsync(booking);
         await _bookingRepository.SaveChangesAsync();
 
