@@ -12,41 +12,6 @@ namespace NewtonsBiograf.API.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Auditoriums",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    Capacity = table.Column<int>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Auditoriums", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Seats",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    SeatNumber = table.Column<string>(type: "TEXT", nullable: false),
-                    SeatType = table.Column<string>(type: "TEXT", nullable: false),
-                    AuditoriumId = table.Column<int>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Seats", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Seats_Auditoriums_AuditoriumId",
-                        column: x => x.AuditoriumId,
-                        principalTable: "Auditoriums",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Showtimes",
                 columns: table => new
                 {
@@ -150,11 +115,6 @@ namespace NewtonsBiograf.API.Migrations
                 column: "SeatId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Seats_AuditoriumId",
-                table: "Seats",
-                column: "AuditoriumId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Showtimes_AuditoriumId",
                 table: "Showtimes",
                 column: "AuditoriumId");
@@ -175,13 +135,7 @@ namespace NewtonsBiograf.API.Migrations
                 name: "Bookings");
 
             migrationBuilder.DropTable(
-                name: "Seats");
-
-            migrationBuilder.DropTable(
                 name: "Showtimes");
-
-            migrationBuilder.DropTable(
-                name: "Auditoriums");
         }
     }
 }

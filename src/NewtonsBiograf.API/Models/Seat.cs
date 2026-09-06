@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace NewtonsBiograf.API.Models;
 public enum SeatType
 {

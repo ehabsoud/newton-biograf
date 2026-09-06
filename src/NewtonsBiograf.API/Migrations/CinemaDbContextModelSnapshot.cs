@@ -160,7 +160,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Auditoriums");
+                    b.ToTable("Auditoriums", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Booking", b =>
@@ -189,7 +189,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.BookingSeat", b =>
@@ -213,7 +213,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("SeatId");
 
-                    b.ToTable("BookingSeats");
+                    b.ToTable("BookingSeats", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Movie", b =>
@@ -242,7 +242,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Movies");
+                    b.ToTable("Movies", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Seat", b =>
@@ -266,7 +266,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("AuditoriumId");
 
-                    b.ToTable("Seats");
+                    b.ToTable("Seats", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Showtime", b =>
@@ -293,7 +293,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.ToTable("Showtimes");
+                    b.ToTable("Showtimes", (string)null);
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.User", b =>
