@@ -1,6 +1,7 @@
 using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace NewtonsBiograf.API.Services;
 
@@ -34,19 +35,24 @@ public class BookingService
             return null;
         }
 
-        // NEW: Gets already booked seats for this showtime
-        var bookings = await _bookingRepository.GetAllAsync();
-        var bookingSeats = await _bookingSeatRepository.GetAllAsync();
+        if (dto.SeatIds.Distinct().Count() != dto.SeatIds.Count)
+        {
+            return null;
+        }
+
+        // Gets already booked seats for this showtime
+        var bookings = await _bookingRepository.FindAsync(booking =>
+            booking.ShowtimeId == dto.ShowtimeId &&
+            booking.Status != "Cancelled");
 
         var activeBookingIds = bookings
-            .Where(booking =>
-                booking.ShowtimeId == dto.ShowtimeId &&
-                booking.Status != "Cancelled")
             .Select(booking => booking.Id)
             .ToHashSet();
 
+        var bookingSeats = await _bookingSeatRepository.FindAsync(bookingSeat =>
+            activeBookingIds.Contains(bookingSeat.BookingId));
+
         var bookedSeatIds = bookingSeats
-            .Where(bookingSeat => activeBookingIds.Contains(bookingSeat.BookingId))
             .Select(bookingSeat => bookingSeat.SeatId)
             .ToHashSet();
 
@@ -62,7 +68,7 @@ public class BookingService
         {
             var seat = await _seatRepository.GetByIdAsync(seatId);
 
-            // CHANGED: Validates auditorium and prevents double booking
+            // Validates auditorium and prevents double booking
             if (seat == null ||
                 seat.AuditoriumId != showtime.AuditoriumId ||
                 bookedSeatIds.Contains(seat.Id))
@@ -73,12 +79,22 @@ public class BookingService
             booking.BookingSeats.Add(new BookingSeat
             {
                 SeatId = seat.Id,
+                ShowtimeId = dto.ShowtimeId,
+                IsActive = true,
                 Price = showtime.BasePrice
             });
         }
 
         await _bookingRepository.AddAsync(booking);
-        await _bookingRepository.SaveChangesAsync();
+
+        try
+        {
+            await _bookingRepository.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return null;
+        }
 
         return booking;
     }
@@ -93,22 +109,21 @@ public class BookingService
             return null;
         }
 
-        var seats = await _seatRepository.GetAllAsync();
-        var bookings = await _bookingRepository.GetAllAsync();
-        var bookingSeats = await _bookingSeatRepository.GetAllAsync();
+        var auditoriumSeats = await _seatRepository.FindAsync(seat =>
+        seat.AuditoriumId == showtime.AuditoriumId);
 
-        var auditoriumSeats = seats
-            .Where(seat => seat.AuditoriumId == showtime.AuditoriumId);
+        var bookings = await _bookingRepository.FindAsync(booking =>
+            booking.ShowtimeId == showtimeId &&
+            booking.Status != "Cancelled");
 
         var activeBookingIds = bookings
-            .Where(booking =>
-                booking.ShowtimeId == showtimeId &&
-                booking.Status != "Cancelled")
             .Select(booking => booking.Id)
             .ToHashSet();
 
+        var bookingSeats = await _bookingSeatRepository.FindAsync(bookingSeat =>
+            activeBookingIds.Contains(bookingSeat.BookingId));
+
         var bookedSeatIds = bookingSeats
-            .Where(bookingSeat => activeBookingIds.Contains(bookingSeat.BookingId))
             .Select(bookingSeat => bookingSeat.SeatId)
             .ToHashSet();
 
