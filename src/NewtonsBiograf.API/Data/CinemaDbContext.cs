@@ -17,4 +17,18 @@ public class CinemaDbContext : IdentityDbContext<User>
     public DbSet<Showtime> Showtimes { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<BookingSeat> BookingSeats { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<BookingSeat>()
+            .HasIndex(bookingSeat => new
+            {
+                bookingSeat.ShowtimeId,
+                bookingSeat.SeatId
+            })
+            .IsUnique()
+            .HasFilter("\"IsActive\" = 1");
+    }
 }

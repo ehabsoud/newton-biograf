@@ -18,6 +18,7 @@ public class BookingsController : ControllerBase
         _bookingService = bookingService;
     }
 
+    // Creates a new booking for the logged-in user
     [HttpPost]
     public async Task<IActionResult> CreateBooking(CreateBookingDto dto)
     {
@@ -44,5 +45,19 @@ public class BookingsController : ControllerBase
             SeatIds = booking.BookingSeats.Select(bs => bs.SeatId),
             TotalPrice = booking.BookingSeats.Sum(bs => bs.Price)
         });
+    }
+
+    // Gets seat availability for a specific showtime
+    [HttpGet("showtimes/{showtimeId}/seats")]
+    public async Task<IActionResult> GetSeatAvailability(int showtimeId)
+    {
+        var seats = await _bookingService.GetSeatAvailabilityAsync(showtimeId);
+
+        if (seats == null)
+        {
+            return NotFound("Showtime not found.");
+        }
+
+        return Ok(seats);
     }
 }

@@ -201,10 +201,16 @@ namespace NewtonsBiograf.API.Migrations
                     b.Property<int>("BookingId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SeatId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ShowtimeId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -212,6 +218,10 @@ namespace NewtonsBiograf.API.Migrations
                     b.HasIndex("BookingId");
 
                     b.HasIndex("SeatId");
+
+                    b.HasIndex("ShowtimeId", "SeatId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = 1");
 
                     b.ToTable("BookingSeats");
                 });
