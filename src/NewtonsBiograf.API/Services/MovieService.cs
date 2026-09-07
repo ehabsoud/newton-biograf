@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Models;
@@ -13,9 +14,16 @@ public class MovieService : IMovieService
         _repository = repository;
     }
 
-    public async Task<IEnumerable<MovieDto>> GetAllMoviesAsync()
+    public async Task<IEnumerable<MovieDto>> GetAllMoviesAsync(string? genre = null, int? ageRating = null)
     {
-        var movies = await _repository.GetAllAsync();
+        // Null filters are skipped, so this covers "no filter", "genre only",
+        // "age rating only" and "both" with a single query built by LINQ and
+        // translated to SQL - the database does the filtering, not this code.
+        Expression<Func<Movie, bool>> predicate = movie =>
+            (string.IsNullOrEmpty(genre) || movie.Genre.ToLower() == genre.ToLower()) &&
+            (!ageRating.HasValue || movie.AgeRating == ageRating.Value);
+
+        var movies = await _repository.FindAsync(predicate);
         return movies.Select(ToDto);
     }
 

@@ -16,10 +16,11 @@ public class MoviesController : ControllerBase
         _movieService = movieService;
     }
 
+    // GET /api/Movies?genre=Action&ageRating=15 - both parameters are optional and combinable.
     [HttpGet]
-    public async Task<IActionResult> GetMovies()
+    public async Task<IActionResult> GetMovies([FromQuery] string? genre, [FromQuery] int? ageRating)
     {
-        var movies = await _movieService.GetAllMoviesAsync();
+        var movies = await _movieService.GetAllMoviesAsync(genre, ageRating);
         return Ok(movies);
     }
 
