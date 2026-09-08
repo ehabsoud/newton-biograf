@@ -36,13 +36,19 @@ public class BookingsController : ControllerBase
             return BadRequest("Invalid showtime or seat selection.");
         }
 
-        return Ok(new
+        return Ok(new BookingConfirmationDto
         {
-            booking.Id,
-            booking.BookingDate,
-            booking.Status,
-            booking.ShowtimeId,
-            SeatIds = booking.BookingSeats.Select(bs => bs.SeatId),
+            Id = booking.Id,
+            BookingDate = booking.BookingDate,
+            Status = booking.Status,
+            ShowtimeId = booking.ShowtimeId,
+            Seats = booking.BookingSeats.Select(bs => new BookingSeatDto
+            {
+                SeatId = bs.SeatId,
+                SeatNumber = bs.Seat.SeatNumber,
+                SeatType = bs.Seat.SeatType,
+                Price = bs.Price
+            }).ToList(),
             TotalPrice = booking.BookingSeats.Sum(bs => bs.Price)
         });
     }

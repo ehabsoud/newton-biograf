@@ -79,6 +79,7 @@ public class BookingService
             booking.BookingSeats.Add(new BookingSeat
             {
                 SeatId = seat.Id,
+                Seat = seat,
                 ShowtimeId = dto.ShowtimeId,
                 IsActive = true,
                 Price = showtime.BasePrice
