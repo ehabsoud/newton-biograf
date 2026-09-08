@@ -47,6 +47,28 @@ public class BookingsController : ControllerBase
         });
     }
 
+    // Cancels a booking owned by the logged-in user
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> CancelBooking(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _bookingService.CancelBookingAsync(id, userId);
+
+        return result switch
+        {
+            CancelBookingResult.NotFound => NotFound("Booking not found."),
+            CancelBookingResult.Forbidden => Forbid(),
+            CancelBookingResult.Success => Ok(),
+            _ => BadRequest()
+        };
+    }
+    
     // Gets seat availability for a specific showtime
     [HttpGet("showtimes/{showtimeId}/seats")]
     public async Task<IActionResult> GetSeatAvailability(int showtimeId)

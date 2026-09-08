@@ -5,6 +5,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NewtonsBiograf.API.Services;
 
+// Result of attempting to cancel a booking
+public enum CancelBookingResult
+{
+    Success,
+    NotFound,
+    Forbidden
+}
+
 // Handles booking related business logic
 public class BookingService
 {
@@ -97,6 +105,37 @@ public class BookingService
         }
 
         return booking;
+    }
+    
+    // Cancels a booking owned by the logged-in user, freeing up its seats
+    public async Task<CancelBookingResult> CancelBookingAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+
+        if (booking == null)
+        {
+            return CancelBookingResult.NotFound;
+        }
+
+        if (booking.UserId != userId)
+        {
+            return CancelBookingResult.Forbidden;
+        }
+
+        booking.Status = "Cancelled";
+
+        var bookingSeats = await _bookingSeatRepository.FindAsync(bookingSeat =>
+            bookingSeat.BookingId == bookingId);
+
+        foreach (var bookingSeat in bookingSeats)
+        {
+            bookingSeat.IsActive = false;
+        }
+
+        _bookingRepository.Update(booking);
+        await _bookingRepository.SaveChangesAsync();
+
+        return CancelBookingResult.Success;
     }
 
     // Gets seat availability for a specific showtime
