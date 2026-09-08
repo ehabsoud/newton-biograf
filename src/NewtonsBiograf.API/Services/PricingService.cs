@@ -33,12 +33,11 @@ public class PricingService : IPricingService
     // Returns the single settings row, creating it with a default value if it doesn't exist yet
     private async Task<PricingSettings> GetOrCreateSettingsAsync()
     {
-        var all = await _repository.GetAllAsync();
-        var settings = all.FirstOrDefault();
+        var settings = await _repository.GetByIdAsync(1);
 
         if (settings == null)
         {
-            settings = new PricingSettings { VipSurcharge = 0 };
+            settings = new PricingSettings { Id = 1, VipSurcharge = 0 };
             await _repository.AddAsync(settings);
             await _repository.SaveChangesAsync();
         }
