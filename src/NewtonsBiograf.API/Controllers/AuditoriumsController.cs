@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NewtonsBiograf.API.Data;
 using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Models;
@@ -11,17 +13,21 @@ namespace NewtonsBiograf.API.Controllers;
 public class AuditoriumsController : ControllerBase
 {
     private readonly ICinemaRepository<Auditorium> _repository;
+    private readonly CinemaDbContext _context;
 
-    public AuditoriumsController(ICinemaRepository<Auditorium> repository)
+    public AuditoriumsController(ICinemaRepository<Auditorium> repository, CinemaDbContext context)
     {
         _repository = repository;
+        _context = context;
     }
 
     // GET: api/auditoriums
     [HttpGet]
     public async Task<IActionResult> GetAuditoriums()
     {
-        var auditoriums = await _repository.GetAllAsync();
+        var auditoriums = await _context.Auditoriums
+            .Include(a => a.Seats)
+            .ToListAsync(); 
         return Ok(auditoriums);
     }
 
@@ -29,7 +35,9 @@ public class AuditoriumsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetAuditoriumById(int id)
     {
-        var auditorium = await _repository.GetByIdAsync(id);
+        var auditorium = await _context.Auditoriums
+            .Include(a => a.Seats)
+            .FirstOrDefaultAsync(a => a.Id == id);
         if (auditorium == null) return NotFound();
         return Ok(auditorium);
     }
