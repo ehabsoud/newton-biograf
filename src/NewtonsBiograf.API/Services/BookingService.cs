@@ -10,7 +10,8 @@ public enum CancelBookingResult
 {
     Success,
     NotFound,
-    Forbidden
+    Forbidden,
+    AlreadyCancelled
 }
 
 // Handles booking related business logic
@@ -120,6 +121,11 @@ public class BookingService
         if (booking.UserId != userId)
         {
             return CancelBookingResult.Forbidden;
+        }
+
+        if (booking.Status == "Cancelled")
+        {
+            return CancelBookingResult.AlreadyCancelled;
         }
 
         booking.Status = "Cancelled";

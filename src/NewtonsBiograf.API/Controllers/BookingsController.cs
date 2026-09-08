@@ -64,6 +64,7 @@ public class BookingsController : ControllerBase
         {
             CancelBookingResult.NotFound => NotFound("Booking not found."),
             CancelBookingResult.Forbidden => Forbid(),
+            CancelBookingResult.AlreadyCancelled => Conflict("Booking is already cancelled."),
             CancelBookingResult.Success => Ok(),
             _ => BadRequest()
         };
