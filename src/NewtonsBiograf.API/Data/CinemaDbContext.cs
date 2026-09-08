@@ -17,6 +17,7 @@ public class CinemaDbContext : IdentityDbContext<User>
     public DbSet<Showtime> Showtimes { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<BookingSeat> BookingSeats { get; set; }
+    public DbSet<PricingSettings> PricingSettings { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
