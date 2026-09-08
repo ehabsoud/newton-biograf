@@ -30,6 +30,7 @@ builder.Services.AddScoped(typeof(ICinemaRepository<>), typeof(CinemaRepository<
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<IPricingService, PricingService>();
 
 
 // Register controllers

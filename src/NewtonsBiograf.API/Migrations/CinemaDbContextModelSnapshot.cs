@@ -255,6 +255,20 @@ namespace NewtonsBiograf.API.Migrations
                     b.ToTable("Movies");
                 });
 
+            modelBuilder.Entity("NewtonsBiograf.API.Models.PricingSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("VipSurcharge")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PricingSettings");
+                });
+
             modelBuilder.Entity("NewtonsBiograf.API.Models.Seat", b =>
                 {
                     b.Property<int>("Id")
