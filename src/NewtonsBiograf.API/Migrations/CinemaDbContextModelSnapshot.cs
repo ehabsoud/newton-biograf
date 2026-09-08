@@ -160,7 +160,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Auditoriums", (string)null);
+                    b.ToTable("Auditoriums");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Booking", b =>
@@ -189,7 +189,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Bookings", (string)null);
+                    b.ToTable("Bookings");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.BookingSeat", b =>
@@ -201,10 +201,16 @@ namespace NewtonsBiograf.API.Migrations
                     b.Property<int>("BookingId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SeatId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ShowtimeId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -213,7 +219,11 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("SeatId");
 
-                    b.ToTable("BookingSeats", (string)null);
+                    b.HasIndex("ShowtimeId", "SeatId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = 1");
+
+                    b.ToTable("BookingSeats");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Movie", b =>
@@ -242,7 +252,21 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Movies", (string)null);
+                    b.ToTable("Movies");
+                });
+
+            modelBuilder.Entity("NewtonsBiograf.API.Models.PricingSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("VipSurcharge")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PricingSettings");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Seat", b =>
@@ -266,7 +290,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("AuditoriumId");
 
-                    b.ToTable("Seats", (string)null);
+                    b.ToTable("Seats");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.Showtime", b =>
@@ -293,7 +317,7 @@ namespace NewtonsBiograf.API.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.ToTable("Showtimes", (string)null);
+                    b.ToTable("Showtimes");
                 });
 
             modelBuilder.Entity("NewtonsBiograf.API.Models.User", b =>

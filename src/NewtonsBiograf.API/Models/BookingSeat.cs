@@ -13,4 +13,8 @@ public class BookingSeat
     public Booking Booking { get; set; } = null!;
 
     public Seat Seat { get; set; } = null!;
+
+    public int ShowtimeId { get; set; }
+
+    public bool IsActive { get; set; } = true;
 }
