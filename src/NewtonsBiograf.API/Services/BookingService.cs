@@ -130,8 +130,8 @@ public class BookingService
         return auditoriumSeats.Select(seat => new SeatAvailabilityDto
         {
             Id = seat.Id,
-            SeatNumber = seat.SeatNumber,
-            SeatType = seat.SeatType,
+            SeatNumber = seat.SeatNumber.ToString(),
+            SeatType = seat.Type.ToString(),
             IsAvailable = !bookedSeatIds.Contains(seat.Id)
         });
     }
