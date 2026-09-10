@@ -181,4 +181,19 @@ public class BookingService
             IsAvailable = !bookedSeatIds.Contains(seat.Id)
         });
     }
+
+    // Gets all bookings for the logged-in user
+    public async Task<IEnumerable<CustomerBookingDto>> GetCustomerBookingsAsync(string userId)
+    {
+        var bookings = await _bookingRepository.FindAsync(booking =>
+            booking.UserId == userId);
+
+        return bookings.Select(booking => new CustomerBookingDto
+        {
+            Id = booking.Id,
+            BookingDate = booking.BookingDate,
+            Status = booking.Status,
+            ShowtimeId = booking.ShowtimeId
+        });
+    }
 }
