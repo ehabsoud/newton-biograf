@@ -47,6 +47,22 @@ public class BookingsController : ControllerBase
         });
     }
 
+    // Gets all bookings for the logged-in user
+    [HttpGet]
+    public async Task<IActionResult> GetCustomerBookings()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var bookings = await _bookingService.GetCustomerBookingsAsync(userId);
+
+        return Ok(bookings);
+    }
+
     // Cancels a booking owned by the logged-in user
     [HttpPut("{id}/cancel")]
     public async Task<IActionResult> CancelBooking(int id)
