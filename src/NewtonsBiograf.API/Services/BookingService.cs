@@ -17,21 +17,26 @@ public enum CancelBookingResult
 // Handles booking related business logic
 public class BookingService
 {
+    private const string VipSeatType = "VIP";
+
     private readonly ICinemaRepository<Booking> _bookingRepository;
     private readonly ICinemaRepository<Showtime> _showtimeRepository;
     private readonly ICinemaRepository<Seat> _seatRepository;
     private readonly ICinemaRepository<BookingSeat> _bookingSeatRepository;
+    private readonly IPricingService _pricingService;
 
     public BookingService(
         ICinemaRepository<Booking> bookingRepository,
         ICinemaRepository<Showtime> showtimeRepository,
         ICinemaRepository<Seat> seatRepository,
-        ICinemaRepository<BookingSeat> bookingSeatRepository)
+        ICinemaRepository<BookingSeat> bookingSeatRepository,
+        IPricingService pricingService)
     {
         _bookingRepository = bookingRepository;
         _showtimeRepository = showtimeRepository;
         _seatRepository = seatRepository;
         _bookingSeatRepository = bookingSeatRepository;
+        _pricingService = pricingService;
     }
 
     // Creates a new booking for the logged-in user
@@ -65,6 +70,8 @@ public class BookingService
             .Select(bookingSeat => bookingSeat.SeatId)
             .ToHashSet();
 
+        var pricing = await _pricingService.GetVipSurchargeAsync();
+
         var booking = new Booking
         {
             UserId = userId,
@@ -85,13 +92,17 @@ public class BookingService
                 return null;
             }
 
+            // VIP seats cost the showtime's base price plus the configured VIP surcharge
+            var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
+            var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
+
             booking.BookingSeats.Add(new BookingSeat
             {
                 SeatId = seat.Id,
                 Seat = seat,
                 ShowtimeId = dto.ShowtimeId,
                 IsActive = true,
-                Price = showtime.BasePrice
+                Price = price
             });
         }
 
