@@ -5,24 +5,38 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NewtonsBiograf.API.Services;
 
+// Result of attempting to cancel a booking
+public enum CancelBookingResult
+{
+    Success,
+    NotFound,
+    Forbidden,
+    AlreadyCancelled
+}
+
 // Handles booking related business logic
 public class BookingService
 {
+    private const string VipSeatType = "VIP";
+
     private readonly ICinemaRepository<Booking> _bookingRepository;
     private readonly ICinemaRepository<Showtime> _showtimeRepository;
     private readonly ICinemaRepository<Seat> _seatRepository;
     private readonly ICinemaRepository<BookingSeat> _bookingSeatRepository;
+    private readonly IPricingService _pricingService;
 
     public BookingService(
         ICinemaRepository<Booking> bookingRepository,
         ICinemaRepository<Showtime> showtimeRepository,
         ICinemaRepository<Seat> seatRepository,
-        ICinemaRepository<BookingSeat> bookingSeatRepository)
+        ICinemaRepository<BookingSeat> bookingSeatRepository,
+        IPricingService pricingService)
     {
         _bookingRepository = bookingRepository;
         _showtimeRepository = showtimeRepository;
         _seatRepository = seatRepository;
         _bookingSeatRepository = bookingSeatRepository;
+        _pricingService = pricingService;
     }
 
     // Creates a new booking for the logged-in user
@@ -56,6 +70,8 @@ public class BookingService
             .Select(bookingSeat => bookingSeat.SeatId)
             .ToHashSet();
 
+        var pricing = await _pricingService.GetVipSurchargeAsync();
+
         var booking = new Booking
         {
             UserId = userId,
@@ -76,12 +92,17 @@ public class BookingService
                 return null;
             }
 
+            // VIP seats cost the showtime's base price plus the configured VIP surcharge
+            var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
+            var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
+
             booking.BookingSeats.Add(new BookingSeat
             {
                 SeatId = seat.Id,
+                Seat = seat,
                 ShowtimeId = dto.ShowtimeId,
                 IsActive = true,
-                Price = showtime.BasePrice
+                Price = price
             });
         }
 
@@ -97,6 +118,42 @@ public class BookingService
         }
 
         return booking;
+    }
+    
+    // Cancels a booking owned by the logged-in user, freeing up its seats
+    public async Task<CancelBookingResult> CancelBookingAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+
+        if (booking == null)
+        {
+            return CancelBookingResult.NotFound;
+        }
+
+        if (booking.UserId != userId)
+        {
+            return CancelBookingResult.Forbidden;
+        }
+
+        if (booking.Status == "Cancelled")
+        {
+            return CancelBookingResult.AlreadyCancelled;
+        }
+
+        booking.Status = "Cancelled";
+
+        var bookingSeats = await _bookingSeatRepository.FindAsync(bookingSeat =>
+            bookingSeat.BookingId == bookingId);
+
+        foreach (var bookingSeat in bookingSeats)
+        {
+            bookingSeat.IsActive = false;
+        }
+
+        _bookingRepository.Update(booking);
+        await _bookingRepository.SaveChangesAsync();
+
+        return CancelBookingResult.Success;
     }
 
     // Gets seat availability for a specific showtime
@@ -133,6 +190,21 @@ public class BookingService
             SeatNumber = seat.SeatNumber.ToString(),
             SeatType = seat.Type.ToString(),
             IsAvailable = !bookedSeatIds.Contains(seat.Id)
+        });
+    }
+
+    // Gets all bookings for the logged-in user
+    public async Task<IEnumerable<CustomerBookingDto>> GetCustomerBookingsAsync(string userId)
+    {
+        var bookings = await _bookingRepository.FindAsync(booking =>
+            booking.UserId == userId);
+
+        return bookings.Select(booking => new CustomerBookingDto
+        {
+            Id = booking.Id,
+            BookingDate = booking.BookingDate,
+            Status = booking.Status,
+            ShowtimeId = booking.ShowtimeId
         });
     }
 }

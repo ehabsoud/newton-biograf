@@ -36,17 +36,62 @@ public class BookingsController : ControllerBase
             return BadRequest("Invalid showtime or seat selection.");
         }
 
-        return Ok(new
+        return Ok(new BookingConfirmationDto
         {
-            booking.Id,
-            booking.BookingDate,
-            booking.Status,
-            booking.ShowtimeId,
-            SeatIds = booking.BookingSeats.Select(bs => bs.SeatId),
+            Id = booking.Id,
+            BookingDate = booking.BookingDate,
+            Status = booking.Status,
+            ShowtimeId = booking.ShowtimeId,
+            Seats = booking.BookingSeats.Select(bs => new BookingSeatDto
+            {
+                SeatId = bs.SeatId,
+                SeatNumber = bs.Seat.SeatNumber,
+                SeatType = bs.Seat.SeatType,
+                Price = bs.Price
+            }).ToList(),
             TotalPrice = booking.BookingSeats.Sum(bs => bs.Price)
         });
     }
 
+    // Gets all bookings for the logged-in user
+    [HttpGet]
+    public async Task<IActionResult> GetCustomerBookings()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var bookings = await _bookingService.GetCustomerBookingsAsync(userId);
+
+        return Ok(bookings);
+    }
+
+    // Cancels a booking owned by the logged-in user
+    [HttpPut("{id}/cancel")]
+    public async Task<IActionResult> CancelBooking(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _bookingService.CancelBookingAsync(id, userId);
+
+        return result switch
+        {
+            CancelBookingResult.NotFound => NotFound("Booking not found."),
+            CancelBookingResult.Forbidden => Forbid(),
+            CancelBookingResult.AlreadyCancelled => Conflict("Booking is already cancelled."),
+            CancelBookingResult.Success => Ok(),
+            _ => BadRequest()
+        };
+    }
+    
     // Gets seat availability for a specific showtime
     [HttpGet("showtimes/{showtimeId}/seats")]
     public async Task<IActionResult> GetSeatAvailability(int showtimeId)
