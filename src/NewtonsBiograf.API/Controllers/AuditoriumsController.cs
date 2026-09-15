@@ -27,7 +27,7 @@ public class AuditoriumsController : ControllerBase
     {
         var auditoriums = await _context.Auditoriums
             .Include(a => a.Seats)
-            .ToListAsync(); 
+            .ToListAsync();
         return Ok(auditoriums);
     }
 
@@ -75,7 +75,10 @@ public class AuditoriumsController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateAuditorium(int id, [FromBody] AuditoriumDto dto)
     {
-        var auditorium = await _repository.GetByIdAsync(id);
+        var auditorium = await _context.Auditoriums
+            .Include(a => a.Seats)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
         if (auditorium == null) return NotFound();
 
         if (dto.Seats.Any(s => s.Type != "Standard" && s.Type != "VIP"))
@@ -85,6 +88,9 @@ public class AuditoriumsController : ControllerBase
 
         auditorium.Name = dto.Name;
         auditorium.Capacity = dto.Capacity;
+
+        _context.Seats.RemoveRange(auditorium.Seats);
+
         auditorium.Seats = dto.Seats.Select(s => new Seat
         {
             RowNumber = s.RowNumber,
