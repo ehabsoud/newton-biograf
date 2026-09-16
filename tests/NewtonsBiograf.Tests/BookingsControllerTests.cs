@@ -23,8 +23,8 @@ public class BookingsControllerTests
 
         var seats = new List<Seat>
         {
-            new() { Id = 1, SeatNumber = "A1", SeatType = "Standard", AuditoriumId = 1 },
-            new() { Id = 2, SeatNumber = "A2", SeatType = "VIP", AuditoriumId = 1 }
+           new() { Id = 1, SeatNumber = 1, Type = SeatType.Standard, AuditoriumId = 1 },
+           new() { Id = 2, SeatNumber = 2, Type = SeatType.VIP, AuditoriumId = 1 }
         };
 
         var bookings = new List<Booking>();
@@ -87,12 +87,12 @@ public class BookingsControllerTests
         Assert.Equal(2, confirmation.Seats.Count);
 
         var standardSeat = confirmation.Seats.Single(s => s.SeatId == 1);
-        Assert.Equal("A1", standardSeat.SeatNumber);
+        Assert.Equal("1", standardSeat.SeatNumber);
         Assert.Equal("Standard", standardSeat.SeatType);
         Assert.Equal(100m, standardSeat.Price);
 
         var vipSeat = confirmation.Seats.Single(s => s.SeatId == 2);
-        Assert.Equal("A2", vipSeat.SeatNumber);
+        Assert.Equal("2", vipSeat.SeatNumber);
         Assert.Equal("VIP", vipSeat.SeatType);
         Assert.Equal(150m, vipSeat.Price); // 100 base price + 50 VIP surcharge
 

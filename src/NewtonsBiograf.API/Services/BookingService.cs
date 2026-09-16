@@ -93,7 +93,7 @@ public class BookingService
             }
 
             // VIP seats cost the showtime's base price plus the configured VIP surcharge
-            var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
+            var isVipSeat = seat.Type == SeatType.VIP;
             var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
 
             booking.BookingSeats.Add(new BookingSeat

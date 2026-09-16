@@ -26,10 +26,10 @@ public class BookingServiceTests
 
         var seats = new List<Seat>
         {
-            new() { Id = 1, SeatNumber = "A1", SeatType = "Standard", AuditoriumId = 1 },
-            new() { Id = 2, SeatNumber = "A2", SeatType = "VIP", AuditoriumId = 1 },
-            new() { Id = 3, SeatNumber = "A3", SeatType = "Standard", AuditoriumId = 1 },
-            new() { Id = 4, SeatNumber = "B1", SeatType = "Standard", AuditoriumId = 2 }
+            new() { Id = 1, SeatNumber = 1, Type = SeatType.Standard, AuditoriumId = 1 },
+            new() { Id = 2, SeatNumber = 2, Type = SeatType.VIP, AuditoriumId = 1 },
+            new() { Id = 3, SeatNumber = 3, Type = SeatType.Standard, AuditoriumId = 1 },
+            new() { Id = 4, SeatNumber = 1, Type = SeatType.Standard, AuditoriumId = 2 }
         };
 
         var bookings = existingBookings ?? new List<Booking>();
