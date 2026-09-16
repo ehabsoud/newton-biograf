@@ -48,7 +48,7 @@ function App() {
             }
           />
           <Route
-            path="/booking"
+            path="/booking/:showtimeId"
             element={
               <ProtectedRoute>
                 <BookingPage />

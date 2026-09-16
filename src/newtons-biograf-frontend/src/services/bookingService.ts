@@ -53,3 +53,60 @@ export async function cancelBooking(
         throw new Error(await parseErrorMessage(response));
     }
 }
+
+export interface Seat {
+    id: number;
+    seatNumber: string;
+    seatType: string;
+    isAvailable: boolean;
+}
+
+export interface BookingConfirmation {
+    id: number;
+    bookingDate: string;
+    status: string;
+    showtimeId: number;
+    seats: {
+        seatId: number;
+        seatNumber: string;
+        seatType: string;
+        price: number;
+    }[];
+    totalPrice: number;
+}
+
+// ---- Get seat availability for a showtime ----
+export async function getSeatAvailability(
+    showtimeId: number,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<Seat[]> {
+    const response = await apiFetch(`/Bookings/showtimes/${showtimeId}/seats`, { method: "GET" }, token, onSessionExpired);
+
+    if (!response.ok) {
+        throw new Error(await parseErrorMessage(response));
+    }
+
+    return response.json();
+}
+
+// ---- Create a booking ----
+export async function createBooking(
+    showtimeId: number,
+    seatIds: number[],
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<BookingConfirmation> {
+    const response = await apiFetch(
+        "/Bookings",
+        { method: "POST", body: JSON.stringify({ showtimeId, seatIds }) },
+        token,
+        onSessionExpired
+    );
+
+    if (!response.ok) {
+        throw new Error(await parseErrorMessage(response));
+    }
+
+    return response.json();
+}
