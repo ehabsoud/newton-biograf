@@ -221,4 +221,101 @@ public class BookingServiceTests
         Assert.NotNull(result);
         Assert.Equal(1, result!.BookingSeats.Single().SeatId);
     }
+
+    [Fact]
+    public async Task CancelBookingAsync_ByOwner_CancelsBookingAndDeactivatesSeats()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m },
+            new() { Id = 2, BookingId = 1, SeatId = 2, ShowtimeId = 1, IsActive = true, Price = 150m }
+        };
+        var (service, bookings, _) = CreateService(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        var result = await service.CancelBookingAsync(1, UserId);
+
+        Assert.Equal(CancelBookingResult.Success, result);
+        Assert.Equal("Cancelled", bookings.Single().Status);
+        Assert.All(bookingSeats, bs => Assert.False(bs.IsActive));
+    }
+
+    [Fact]
+    public async Task CancelBookingAsync_MakesSeatAvailableForNewBookingByAnotherUser()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m }
+        };
+        var (service, _, _) = CreateService(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        await service.CancelBookingAsync(1, UserId);
+
+        var availability = await service.GetSeatAvailabilityAsync(1);
+        Assert.True(availability!.Single(s => s.Id == 1).IsAvailable);
+
+        var dto = new CreateBookingDto { ShowtimeId = 1, SeatIds = new List<int> { 1 } };
+        var newBooking = await service.CreateBookingAsync(dto, "other-user");
+
+        Assert.NotNull(newBooking);
+        Assert.Equal(1, newBooking!.BookingSeats.Single().SeatId);
+    }
+
+    [Fact]
+    public async Task CancelBookingAsync_ByNonOwner_ReturnsForbiddenAndLeavesBookingUnchanged()
+    {
+        // The requesting user (UserId) does not own this booking, which belongs to "other-user"
+        var booking = new Booking { Id = 1, UserId = "other-user", ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m }
+        };
+        var (service, bookings, _) = CreateService(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        var result = await service.CancelBookingAsync(1, UserId);
+
+        Assert.Equal(CancelBookingResult.Forbidden, result);
+        Assert.Equal("Confirmed", bookings.Single().Status);
+        Assert.True(bookingSeats.Single().IsActive);
+    }
+
+    [Fact]
+    public async Task CancelBookingAsync_WithNonExistentBooking_ReturnsNotFound()
+    {
+        var (service, _, _) = CreateService();
+
+        var result = await service.CancelBookingAsync(99, UserId);
+
+        Assert.Equal(CancelBookingResult.NotFound, result);
+    }
+
+    [Fact]
+    public async Task CancelBookingAsync_WhenAlreadyCancelled_ReturnsAlreadyCancelled()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Cancelled" };
+        var (service, _, _) = CreateService(existingBookings: new List<Booking> { booking });
+
+        var result = await service.CancelBookingAsync(1, UserId);
+
+        Assert.Equal(CancelBookingResult.AlreadyCancelled, result);
+    }
+
+    [Fact]
+    public async Task GetCustomerBookingsAsync_AfterCancellation_ReflectsCancelledStatusInHistory()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" };
+        var (service, _, _) = CreateService(existingBookings: new List<Booking> { booking });
+
+        await service.CancelBookingAsync(1, UserId);
+        var history = await service.GetCustomerBookingsAsync(UserId);
+
+        Assert.Equal("Cancelled", history.Single(b => b.Id == 1).Status);
+    }
 }

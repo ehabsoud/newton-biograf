@@ -14,7 +14,11 @@ public class BookingsControllerTests
 {
     private const string UserId = "user-1";
 
-    private static BookingsController CreateController(decimal vipSurcharge = 50m, string? userId = UserId)
+    private static BookingsController CreateController(
+        decimal vipSurcharge = 50m,
+        string? userId = UserId,
+        List<Booking>? existingBookings = null,
+        List<BookingSeat>? existingBookingSeats = null)
     {
         var showtimes = new List<Showtime>
         {
@@ -27,8 +31,8 @@ public class BookingsControllerTests
             new() { Id = 2, SeatNumber = "A2", SeatType = "VIP", AuditoriumId = 1 }
         };
 
-        var bookings = new List<Booking>();
-        var bookingSeats = new List<BookingSeat>();
+        var bookings = existingBookings ?? new List<Booking>();
+        var bookingSeats = existingBookingSeats ?? new List<BookingSeat>();
 
         var showtimeRepo = CreateRepositoryMock(showtimes, s => s.Id);
         var seatRepo = CreateRepositoryMock(seats, s => s.Id);
@@ -134,6 +138,98 @@ public class BookingsControllerTests
         var dto = new CreateBookingDto { ShowtimeId = 1, SeatIds = new List<int> { 1 } };
 
         var response = await controller.CreateBooking(dto);
+
+        Assert.IsType<UnauthorizedResult>(response);
+    }
+
+    [Fact]
+    public async Task CancelBooking_ByOwner_ReturnsOkAndCancelsBooking()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m }
+        };
+        var controller = CreateController(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        var response = await controller.CancelBooking(1);
+
+        Assert.IsType<OkResult>(response);
+        Assert.Equal("Cancelled", booking.Status);
+        Assert.False(bookingSeats.Single().IsActive);
+    }
+
+    [Fact]
+    public async Task CancelBooking_ByOwner_FreesSeatForNewBookingByAnotherUser()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m }
+        };
+        var controller = CreateController(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        await controller.CancelBooking(1);
+
+        var availabilityResponse = await controller.GetSeatAvailability(1);
+        var availabilityResult = Assert.IsType<OkObjectResult>(availabilityResponse);
+        var seats = Assert.IsAssignableFrom<IEnumerable<SeatAvailabilityDto>>(availabilityResult.Value);
+        Assert.True(seats.Single(s => s.Id == 1).IsAvailable);
+    }
+
+    [Fact]
+    public async Task CancelBooking_ByNonOwner_ReturnsForbidAndLeavesBookingUnchanged()
+    {
+        // The requesting user (UserId) does not own this booking, which belongs to "other-user"
+        var booking = new Booking { Id = 1, UserId = "other-user", ShowtimeId = 1, Status = "Confirmed" };
+        var bookingSeats = new List<BookingSeat>
+        {
+            new() { Id = 1, BookingId = 1, SeatId = 1, ShowtimeId = 1, IsActive = true, Price = 100m }
+        };
+        var controller = CreateController(
+            existingBookings: new List<Booking> { booking },
+            existingBookingSeats: bookingSeats);
+
+        var response = await controller.CancelBooking(1);
+
+        Assert.IsType<ForbidResult>(response);
+        Assert.Equal("Confirmed", booking.Status);
+        Assert.True(bookingSeats.Single().IsActive);
+    }
+
+    [Fact]
+    public async Task CancelBooking_WithNonExistentBooking_ReturnsNotFoundObjectResult()
+    {
+        var controller = CreateController();
+
+        var response = await controller.CancelBooking(99);
+
+        var notFound = Assert.IsType<NotFoundObjectResult>(response);
+        Assert.Equal("Booking not found.", notFound.Value);
+    }
+
+    [Fact]
+    public async Task CancelBooking_WhenAlreadyCancelled_ReturnsConflictObjectResult()
+    {
+        var booking = new Booking { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Cancelled" };
+        var controller = CreateController(existingBookings: new List<Booking> { booking });
+
+        var response = await controller.CancelBooking(1);
+
+        var conflict = Assert.IsType<ConflictObjectResult>(response);
+        Assert.Equal("Booking is already cancelled.", conflict.Value);
+    }
+
+    [Fact]
+    public async Task CancelBooking_WithoutAuthenticatedUser_ReturnsUnauthorized()
+    {
+        var controller = CreateController(userId: null);
+
+        var response = await controller.CancelBooking(1);
 
         Assert.IsType<UnauthorizedResult>(response);
     }
