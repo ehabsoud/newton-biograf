@@ -49,11 +49,25 @@ export default function BookingPage() {
         }
     };
 
+    const selectedSeats = seats.filter((seat) => selectedSeatIds.includes(seat.id));
+    const standardSeats = selectedSeats.filter((seat) => seat.seatType.toUpperCase() !== "VIP");
+    const vipSeats = selectedSeats.filter((seat) => seat.seatType.toUpperCase() === "VIP");
+    const standardTotal = standardSeats.reduce((sum, seat) => sum + seat.price, 0);
+    const vipTotal = vipSeats.reduce((sum, seat) => sum + seat.price, 0);
+    const totalPrice = standardTotal + vipTotal;
+
     return (
         <div>
             <h1>BookingPage</h1>
             {listError && <p style={{ color: "red" }}>{listError}</p>}
             <SeatPicker seats={seats} selectedSeatIds={selectedSeatIds} onToggle={handleToggle} />
+            {selectedSeats.length > 0 && (
+                <div>
+                    <p>Standard: {standardTotal} kr</p>
+                    <p>VIP: {vipTotal} kr</p>
+                    <p>Totalt: {totalPrice} kr</p>
+                </div>
+            )}
             <button type="button" onClick={handleBook} disabled={selectedSeatIds.length === 0 || submitting}>
                 Boka
             </button>
