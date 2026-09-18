@@ -35,7 +35,7 @@ public class ShowtimesController : ControllerBase
         catch (InvalidOperationException ex)
         {
             // Overlapping showtime in the same auditorium.
-            return BadRequest( new  { message = ex.Message });
+            return Conflict( new  { message = ex.Message });
         }
     }
 

@@ -10,7 +10,7 @@ public class ShowtimeService : IShowtimeService
 {
     private readonly ICinemaRepository<Showtime> _repository;
     private readonly ICinemaRepository<Movie> _movieRepository;
-    public readonly ICinemaRepository<Auditorium> _auditoriumRepository;
+    private readonly ICinemaRepository<Auditorium> _auditoriumRepository;
     
     public ShowtimeService(
         ICinemaRepository<Showtime> repository, 
@@ -47,8 +47,7 @@ public class ShowtimeService : IShowtimeService
             
             bool overlaps = newStart < existingEnd && existingStart < newEnd;
             if (overlaps) 
-                throw new InvalidOperationException($"This showtime overlaps with existing auditorium with id {dto.AuditoriumId}");
-        }
+                throw new InvalidOperationException($"This showtime overlaps with an existing showtime in auditorium {dto.AuditoriumId}");        }
         
         var showtime = new Showtime
         {
@@ -64,8 +63,7 @@ public class ShowtimeService : IShowtimeService
         return ToDto(showtime);
     }
     
-    // Uses the generic repository's Include-aware overload to eagerly load
-    // the related Movie and Auditorium data needed for the public listing.
+    // Converts a Showtime entity into its corresponding DTO for API responses.
     private static ShowtimeDto ToDto(Showtime showtime) => new()
     {
         Id = showtime.Id,
@@ -75,8 +73,8 @@ public class ShowtimeService : IShowtimeService
         BasePrice = showtime.BasePrice
     };
     
-    // Uses the DbContext directly (instead of the generic repository) so we can
-    // Include related Movie and Auditorium data needed for the public listing.
+    // Uses the generic repository's Include-aware overload to eagerly load
+    // the related Movie and Auditorium data needed for the public listing.
     public async Task<IEnumerable<ShowtimeDto>> GetAllShowtimesAsync()
     {
         var showtimes = await _repository.GetAllAsync(s => s.Movie, s => s.Auditorium);
@@ -92,14 +90,4 @@ public class ShowtimeService : IShowtimeService
             AuditoriumName = s.Auditorium.Name
         });
     }
-    
-    // Converts a Showtime entity into its corresponding DTO for API responses.
-    private static ShowtimeDto ToDo(Showtime showtime) => new()
-    {
-        Id = showtime.Id,
-        MovieId = showtime.MovieId,
-        AuditoriumId = showtime.AuditoriumId,
-        StartTime = showtime.StartTime,
-        BasePrice = showtime.BasePrice
-    };
 }
