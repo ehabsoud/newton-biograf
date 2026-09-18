@@ -59,6 +59,7 @@ export interface Seat {
     seatNumber: string;
     seatType: string;
     isAvailable: boolean;
+    price: number;
 }
 
 export interface BookingConfirmation {

@@ -166,8 +166,10 @@ public class BookingService
             return null;
         }
 
+        var pricing = await _pricingService.GetVipSurchargeAsync();
+
         var auditoriumSeats = await _seatRepository.FindAsync(seat =>
-        seat.AuditoriumId == showtime.AuditoriumId);
+            seat.AuditoriumId == showtime.AuditoriumId);
 
         var bookings = await _bookingRepository.FindAsync(booking =>
             booking.ShowtimeId == showtimeId &&
@@ -183,14 +185,19 @@ public class BookingService
         var bookedSeatIds = bookingSeats
             .Select(bookingSeat => bookingSeat.SeatId)
             .ToHashSet();
-
-        return auditoriumSeats.Select(seat => new SeatAvailabilityDto
+        return auditoriumSeats.Select(seat =>
         {
-            Id = seat.Id,
-            SeatNumber = seat.SeatNumber,
-            SeatType = seat.SeatType, 
-            IsAvailable = !bookedSeatIds.Contains(seat.Id)
-        });
+          var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
+          var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
+        return new SeatAvailabilityDto
+        {
+          Id = seat.Id,
+          SeatNumber = seat.SeatNumber,
+          SeatType = seat.SeatType,
+          IsAvailable = !bookedSeatIds.Contains(seat.Id),
+          Price = price
+        };
+       });
     }
 
     // Gets all bookings for the logged-in user

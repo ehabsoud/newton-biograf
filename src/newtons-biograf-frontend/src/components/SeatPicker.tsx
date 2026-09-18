@@ -13,6 +13,7 @@ export default function SeatPicker({ seats, selectedSeatIds, onToggle }: SeatPic
             <tr>
                 <th>Seat</th>
                 <th>Type</th>
+                <th>Price</th>
                 <th>Available</th>
                 <th>Select</th>
             </tr>
@@ -22,6 +23,7 @@ export default function SeatPicker({ seats, selectedSeatIds, onToggle }: SeatPic
                 <tr key={seat.id}>
                     <td>{seat.seatNumber}</td>
                     <td>{seat.seatType}</td>
+                    <td>{seat.price} kr</td>
                     <td>{seat.isAvailable ? "Yes" : "No"}</td>
                     <td>
                         <input
