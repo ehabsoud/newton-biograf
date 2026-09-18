@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using NewtonsBiograf.API.DTOs;
+using NewtonsBiograf.API.Services;
+namespace NewtonsBiograf.API.Controllers;
+
+// Exposes endpoints for managing showtimes.
+[ApiController]
+[Route("api/[controller]")]
+public class ShowtimesController : ControllerBase
+{
+    private readonly IShowtimeService _showtimeService;
+    
+    public ShowtimesController(IShowtimeService showtimeService)
+    {
+        _showtimeService = showtimeService;
+    }
+    
+    // Creates a new showtime. Restricted to Admin users only,
+    // since only admins should be able to schedule showtimes.
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    public async Task<IActionResult> CreateShowtime([FromBody] ShowtimeDto dto)
+    {
+        try
+        {
+            var created = await _showtimeService.CreateShowtimeAsync(dto);
+            return CreatedAtAction(nameof(CreateShowtime), new { id = created.Id }, created);
+        }
+        catch (ArgumentException ex)
+        {
+            //Movie or Auditorium doesnt exist
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Overlapping showtime in the same auditorium.
+            return Conflict( new  { message = ex.Message });
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetShowtimes()
+    {
+        var showtimes = await _showtimeService.GetAllShowtimesAsync();
+        return Ok(showtimes);
+    }
+}
