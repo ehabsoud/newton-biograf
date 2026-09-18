@@ -24,4 +24,8 @@ public class ShowtimeDto
     // Ticket price for this specific showtime.
     [Range(0.01, 10000, ErrorMessage = "BasePrice must be greater than 0.")]
     public decimal BasePrice { get; set; }
+    
+    // Populated only when reading showtimes (GET), not required when creating one (POST).
+    public string? MovieTitle { get; set; }
+    public string? AuditoriumName { get; set; }
 }

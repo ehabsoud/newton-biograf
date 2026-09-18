@@ -22,7 +22,27 @@ public class ShowtimesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateShowtime([FromBody] ShowtimeDto dto)
     {
-        var created = await _showtimeService.CreateShowtimeAsync(dto);
-        return CreatedAtAction(nameof(CreateShowtime), new { id = created.Id }, created);
+        try
+        {
+            var created = await _showtimeService.CreateShowtimeAsync(dto);
+            return CreatedAtAction(nameof(CreateShowtime), new { id = created.Id }, created);
+        }
+        catch (ArgumentException ex)
+        {
+            //Movie or Auditorium doesnt exist
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Overlapping showtime in the same auditorium.
+            return BadRequest( new  { message = ex.Message });
+        }
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetShowtimes()
+    {
+        var showtimes = await _showtimeService.GetAllShowtimesAsync();
+        return Ok(showtimes);
     }
 }
