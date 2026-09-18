@@ -45,8 +45,8 @@ public class BookingsController : ControllerBase
             Seats = booking.BookingSeats.Select(bs => new BookingSeatDto
             {
                 SeatId = bs.SeatId,
-                SeatNumber = bs.Seat.SeatNumber.ToString(),
-                SeatType = bs.Seat.Type.ToString(),
+                SeatNumber = bs.Seat.SeatNumber,
+                SeatType = bs.Seat.SeatType,
                 Price = bs.Price
             }).ToList(),
             TotalPrice = booking.BookingSeats.Sum(bs => bs.Price)

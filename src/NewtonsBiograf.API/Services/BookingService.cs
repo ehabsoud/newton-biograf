@@ -93,7 +93,7 @@ public class BookingService
             }
 
             // VIP seats cost the showtime's base price plus the configured VIP surcharge
-            var isVipSeat = seat.Type == SeatType.VIP;
+            var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
             var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
 
             booking.BookingSeats.Add(new BookingSeat
@@ -187,8 +187,8 @@ public class BookingService
         return auditoriumSeats.Select(seat => new SeatAvailabilityDto
         {
             Id = seat.Id,
-            SeatNumber = seat.SeatNumber.ToString(),
-            SeatType = seat.Type.ToString(),
+            SeatNumber = seat.SeatNumber,
+            SeatType = seat.SeatType, 
             IsAvailable = !bookedSeatIds.Contains(seat.Id)
         });
     }

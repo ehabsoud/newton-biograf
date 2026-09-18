@@ -59,8 +59,8 @@ public class AuditoriumsController : ControllerBase
             Seats = dto.Seats.Select(s => new Seat
             {
                 RowNumber = s.RowNumber,
-                SeatNumber = s.SeatNumber,
-                Type = Enum.Parse<SeatType>(s.Type)
+                SeatNumber = s.SeatNumber.ToString(),
+                SeatType = s.Type,
             }).ToList()
         };
 
@@ -94,8 +94,8 @@ public class AuditoriumsController : ControllerBase
         auditorium.Seats = dto.Seats.Select(s => new Seat
         {
             RowNumber = s.RowNumber,
-            SeatNumber = s.SeatNumber,
-            Type = Enum.Parse<SeatType>(s.Type),
+            SeatNumber = s.SeatNumber.ToString(),
+            SeatType= s.Type,
             AuditoriumId = auditorium.Id
         }).ToList();
 
