@@ -9,4 +9,5 @@ public interface IShowtimeService
     Task<ShowtimeDto> CreateShowtimeAsync(ShowtimeDto dto);
     Task<IEnumerable<ShowtimeDto>> GetAllShowtimesAsync();
     Task<bool> DeleteShowtimeAsync(int id);
+    Task<ShowtimeDto?> UpdateShowtimeAsync(int id, ShowtimeDto dto);
 }

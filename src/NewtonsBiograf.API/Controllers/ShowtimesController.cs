@@ -56,4 +56,26 @@ public class ShowtimesController : ControllerBase
 
         return NoContent();
     }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateShowtime(int id, [FromBody] ShowtimeDto dto)
+    {
+        try
+        {
+            var updated = await _showtimeService.UpdateShowtimeAsync(id, dto);
+            if (updated == null)
+                return NotFound();
+
+            return Ok(updated);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+    }
 }
