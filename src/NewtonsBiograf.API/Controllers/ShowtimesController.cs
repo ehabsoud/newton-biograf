@@ -16,9 +16,9 @@ public class ShowtimesController : ControllerBase
         _showtimeService = showtimeService;
     }
     
-    // Creates a new showtime. Restricted to Admin users only,
-    // since only admins should be able to schedule showtimes.
-    [Authorize(Roles = "Admin")]
+    // Creates a new showtime. Restricted to Admin and Staff users,
+    // matching the same access as deleting a showtime.
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPost]
     public async Task<IActionResult> CreateShowtime([FromBody] ShowtimeDto dto)
     {
