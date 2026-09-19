@@ -46,6 +46,17 @@ public class ShowtimesController : ControllerBase
         return Ok(showtimes);
     }
     
+    [Authorize(Roles = "Admin,Staff")]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteShowtime(int id)
+    {
+        var deleted = await _showtimeService.DeleteShowtimeAsync(id);
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateShowtime(int id, [FromBody] ShowtimeDto dto)
