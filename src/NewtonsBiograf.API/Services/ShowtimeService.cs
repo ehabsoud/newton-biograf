@@ -63,6 +63,48 @@ public class ShowtimeService : IShowtimeService
         return ToDto(showtime);
     }
     
+    public async Task<ShowtimeDto?> UpdateShowtimeAsync(int id, ShowtimeDto dto)
+    {
+        var showtime = await _repository.GetByIdAsync(id);
+        if (showtime == null)
+            return null;
+
+        var movie = await _movieRepository.GetByIdAsync(dto.MovieId);
+        if (movie == null)
+            throw new ArgumentException($"Movie with id {dto.MovieId} does not exist");
+
+        var auditorium = await _auditoriumRepository.GetByIdAsync(dto.AuditoriumId);
+        if (auditorium == null)
+            throw new ArgumentException($"Auditorium with id {dto.AuditoriumId} does not exist");
+
+        var newStart = dto.StartTime;
+        var newEnd = dto.StartTime.AddMinutes(movie.DurationMinutes);
+
+        // Exclude the showtime itself from the overlap check, otherwise it would always conflict with its own current time.
+        var showtimesInAuditorium = (await _repository.GetAllAsync(s => s.Movie))
+            .Where(s => s.AuditoriumId == dto.AuditoriumId && s.Id != id);
+
+        foreach (var existing in showtimesInAuditorium)
+        {
+            var existingStart = existing.StartTime;
+            var existingEnd = existing.StartTime.AddMinutes(existing.Movie.DurationMinutes);
+
+            bool overlaps = newStart < existingEnd && existingStart < newEnd;
+            if (overlaps)
+                throw new InvalidOperationException($"This showtime overlaps with an existing showtime in auditorium {dto.AuditoriumId}");
+        }
+
+        showtime.MovieId = dto.MovieId;
+        showtime.AuditoriumId = dto.AuditoriumId;
+        showtime.StartTime = dto.StartTime;
+        showtime.BasePrice = dto.BasePrice;
+
+        _repository.Update(showtime);
+        await _repository.SaveChangesAsync();
+
+        return ToDto(showtime);
+    }
+    
     // Converts a Showtime entity into its corresponding DTO for API responses.
     private static ShowtimeDto ToDto(Showtime showtime) => new()
     {
