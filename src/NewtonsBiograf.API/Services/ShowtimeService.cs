@@ -63,6 +63,18 @@ public class ShowtimeService : IShowtimeService
         return ToDto(showtime);
     }
     
+    public async Task<bool> DeleteShowtimeAsync(int id)
+    {
+        var showtime = await _repository.GetByIdAsync(id);
+        if (showtime == null)
+            return false;
+
+        _repository.Delete(showtime);
+        await _repository.SaveChangesAsync();
+
+        return true;
+    }
+    
     // Converts a Showtime entity into its corresponding DTO for API responses.
     private static ShowtimeDto ToDto(Showtime showtime) => new()
     {

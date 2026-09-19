@@ -45,4 +45,15 @@ public class ShowtimesController : ControllerBase
         var showtimes = await _showtimeService.GetAllShowtimesAsync();
         return Ok(showtimes);
     }
+    
+    [Authorize(Roles = "Admin,Staff")]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteShowtime(int id)
+    {
+        var deleted = await _showtimeService.DeleteShowtimeAsync(id);
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
+    }
 }
