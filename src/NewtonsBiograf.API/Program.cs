@@ -126,6 +126,10 @@ if (!EF.IsDesignTime)
         var services = scope.ServiceProvider;
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await DbInitializer.SeedRolesAsync(roleManager);
+
+        var context = services.GetRequiredService<CinemaDbContext>();
+        var userManager = services.GetRequiredService<UserManager<User>>();
+        await DbInitializer.SeedDataAsync(context, userManager);
     }
 }
 
