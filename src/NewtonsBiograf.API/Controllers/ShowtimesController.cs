@@ -57,7 +57,9 @@ public class ShowtimesController : ControllerBase
         return NoContent();
     }
 
-    [Authorize(Roles = "Admin")]
+    // Updates an existing showtime. Restricted to Admin and Staff users,
+    // matching the same access as creating and deleting a showtime.
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateShowtime(int id, [FromBody] ShowtimeDto dto)
     {
