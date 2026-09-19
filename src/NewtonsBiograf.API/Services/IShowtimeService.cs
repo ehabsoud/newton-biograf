@@ -8,4 +8,5 @@ public interface IShowtimeService
     // Creates a new showtime and persists it to the database.
     Task<ShowtimeDto> CreateShowtimeAsync(ShowtimeDto dto);
     Task<IEnumerable<ShowtimeDto>> GetAllShowtimesAsync();
+    Task<ShowtimeDto?> UpdateShowtimeAsync(int id, ShowtimeDto dto);
 }
