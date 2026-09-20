@@ -73,6 +73,9 @@ export default function AdminDashboard() {
       <p>
         <Link to="/admin/movies">Go to Movie Management &rarr;</Link>
       </p>
+      <p>
+        <Link to="/admin/showtimes">Go to Showtime Management &rarr;</Link>
+      </p>
 
       <section>
         <h2>Create new staff account</h2>

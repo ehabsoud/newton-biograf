@@ -50,11 +50,17 @@ public class ShowtimesController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteShowtime(int id)
     {
-        var deleted = await _showtimeService.DeleteShowtimeAsync(id);
-        if (!deleted)
-            return NotFound();
-
-        return NoContent();
+        try
+        {
+            var deleted = await _showtimeService.DeleteShowtimeAsync(id);
+            if (!deleted)
+                return NotFound();
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     // Updates an existing showtime. Restricted to Admin and Staff users,

@@ -11,15 +11,18 @@ public class ShowtimeService : IShowtimeService
     private readonly ICinemaRepository<Showtime> _repository;
     private readonly ICinemaRepository<Movie> _movieRepository;
     private readonly ICinemaRepository<Auditorium> _auditoriumRepository;
+    private readonly ICinemaRepository<Booking> _bookingRepository;
     
     public ShowtimeService(
         ICinemaRepository<Showtime> repository, 
         ICinemaRepository<Movie> movieRepository,
-        ICinemaRepository<Auditorium> auditoriumRepository)
+        ICinemaRepository<Auditorium> auditoriumRepository,
+        ICinemaRepository<Booking> bookingRepository)
     {
         _repository = repository;
         _movieRepository = movieRepository;
         _auditoriumRepository = auditoriumRepository;
+        _bookingRepository = bookingRepository;
     }
     
     public async Task<ShowtimeDto> CreateShowtimeAsync(ShowtimeDto dto)
@@ -68,6 +71,10 @@ public class ShowtimeService : IShowtimeService
         var showtime = await _repository.GetByIdAsync(id);
         if (showtime == null)
             return false;
+
+        var activeBookings = await _bookingRepository.FindAsync(b => b.ShowtimeId == id && b.Status != "Cancelled");
+        if (activeBookings.Any())
+            throw new InvalidOperationException("Cannot delete a showtime that has active bookings.");
 
         _repository.Delete(showtime);
         await _repository.SaveChangesAsync();

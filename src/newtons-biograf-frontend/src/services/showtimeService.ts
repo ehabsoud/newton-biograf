@@ -1,22 +1,69 @@
 import { apiFetch } from "./api";
 
 export interface Showtime {
-    id: number;
-    movieId: number;
-    movieTitle: string;
-    auditoriumId: number;
-    auditoriumName: string;
-    startTime: string;
-    basePrice: number;
+  id: number;
+  movieId: number;
+  auditoriumId: number;
+  startTime: string;
+  basePrice: number;
+  movieTitle: string | null;
+  auditoriumName: string | null;
 }
 
-// Gets all public showtimes from the backend.
-export async function getShowtimes(): Promise<Showtime[]> {
-    const response = await apiFetch("/Showtimes", { method: "GET" });
+// What the API needs to create a showtime. startTime is a local date-time
+// string without time zone, e.g. "2026-09-22T19:00:00".
+export interface ShowtimeInput {
+  movieId: number;
+  auditoriumId: number;
+  startTime: string;
+  basePrice: number;
+}
 
-    if (!response.ok) {
-        throw new Error(`Failed to load showtimes (${response.status})`);
+// Reads validation errors out of ASP.NET Core's ValidationProblemDetails shape
+// ({ errors: { Field: ["message"] } }) or the { message } body returned for
+// missing movies/auditoriums (400) and overlapping showtimes (409).
+async function parseErrorMessage(response: Response): Promise<string> {
+  const text = await response.text();
+  try {
+    const data = JSON.parse(text);
+    const firstError = data?.errors && Object.values(data.errors)[0];
+    if (Array.isArray(firstError) && firstError.length > 0) {
+      return firstError[0];
     }
+    if (data?.message) {
+      return data.message;
+    }
+  } catch {
+    // Not JSON - fall through and use the raw text below.
+  }
+  return text || `Request failed with status ${response.status}`;
+}
 
-    return response.json();
+// ---- List showtimes (public, no auth required) ----
+export async function getShowtimes(): Promise<Showtime[]> {
+  const response = await apiFetch("/Showtimes");
+  if (!response.ok) {
+    throw new Error(`Failed to load showtimes (status ${response.status})`);
+  }
+  return response.json();
+}
+
+// ---- Create showtime (admin only) ----
+export async function createShowtime(
+  data: ShowtimeInput,
+  token: string | null,
+  onSessionExpired?: () => void
+): Promise<Showtime> {
+  const response = await apiFetch(
+    "/Showtimes",
+    { method: "POST", body: JSON.stringify(data) },
+    token,
+    onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
 }
