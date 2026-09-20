@@ -69,6 +69,27 @@ public class BookingsController : ControllerBase
         return Ok(bookings);
     }
 
+    // Gets detailed information for a booking owned by the logged-in user
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetBookingDetails(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            return Unauthorized();
+        }
+
+        var booking = await _bookingService.GetBookingDetailsAsync(id, userId);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        return Ok(booking);
+    }
+
     // Cancels a booking owned by the logged-in user
     [HttpPut("{id}/cancel")]
     public async Task<IActionResult> CancelBooking(int id)
@@ -91,7 +112,7 @@ public class BookingsController : ControllerBase
             _ => BadRequest()
         };
     }
-    
+
     // Gets seat availability for a specific showtime
     [HttpGet("showtimes/{showtimeId}/seats")]
     public async Task<IActionResult> GetSeatAvailability(int showtimeId)
