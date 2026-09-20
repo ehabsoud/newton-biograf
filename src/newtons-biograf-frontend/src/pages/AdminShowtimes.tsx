@@ -32,7 +32,7 @@ const todayString = () => {
 };
 
 export default function AdminShowtimes() {
-  const { token, handleSessionExpired } = useAuth();
+  const { token, role, handleSessionExpired } = useAuth();
 
   const [movies, setMovies] = useState<Movie[]>([]);
   const [auditoriums, setAuditoriums] = useState<Auditorium[]>([]);
@@ -97,9 +97,12 @@ export default function AdminShowtimes() {
   return (
     <div>
       <h1>Showtime Management</h1>
-      <p>
-        <Link to="/admin">&larr; Back to Personnel Management</Link>
-      </p>
+      {/* Personnel Management (/admin) is Admin-only, so Staff would just be redirected. */}
+      {role === "Admin" && (
+        <p>
+          <Link to="/admin">&larr; Back to Personnel Management</Link>
+        </p>
+      )}
 
       <section>
         <h2>Add new showtime</h2>

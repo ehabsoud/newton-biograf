@@ -44,7 +44,7 @@ function App() {
           <Route
             path="/admin/showtimes"
             element={
-              <ProtectedRoute requireRole="Admin">
+              <ProtectedRoute requireRole={["Admin", "Staff"]}>
                 <AdminShowtimes />
               </ProtectedRoute>
             }
