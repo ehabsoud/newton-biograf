@@ -9,6 +9,7 @@ export default function Navbar() {
         <nav style={{ display: "flex", gap: "1rem", padding: "1rem" }}>
             <Link to="/">Hem</Link>
             <Link to="/movies">Filmer</Link>
+            <Link to="/showtimes">Visningar</Link>
             <Link to="/profile">Mina bokningar</Link>
             {isStaffOrAdmin && <Link to="/admin/showtimes">Hantera visningar</Link>}
             <Link to="/login">Logga in</Link>

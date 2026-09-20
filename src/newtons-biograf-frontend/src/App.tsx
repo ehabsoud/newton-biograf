@@ -12,6 +12,7 @@ import BookingPage from "./pages/BookingPage";
 import MoviesPage from "./pages/MoviesPage";
 import ProfilePage from "./pages/ProfilePage";
 import BookingDetailsPage from "./pages/BookingDetailsPage";
+import ShowtimesPage from "./pages/ShowtimesPage";
 
 function App() {
   return (
@@ -23,7 +24,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/movies" element={<MoviesPage />} />
-
+          <Route path="/showtimes" element={<ShowtimesPage />} />
 
           <Route
             path="/admin"
