@@ -119,7 +119,7 @@ public class BookingService
 
         return booking;
     }
-    
+
     // Cancels a booking owned by the logged-in user, freeing up its seats
     public async Task<CancelBookingResult> CancelBookingAsync(int bookingId, string userId)
     {
@@ -187,17 +187,17 @@ public class BookingService
             .ToHashSet();
         return auditoriumSeats.Select(seat =>
         {
-          var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
-          var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
-        return new SeatAvailabilityDto
-        {
-          Id = seat.Id,
-          SeatNumber = seat.SeatNumber,
-          SeatType = seat.SeatType,
-          IsAvailable = !bookedSeatIds.Contains(seat.Id),
-          Price = price
-        };
-       });
+            var isVipSeat = string.Equals(seat.SeatType, VipSeatType, StringComparison.OrdinalIgnoreCase);
+            var price = showtime.BasePrice + (isVipSeat ? pricing.VipSurcharge : 0);
+            return new SeatAvailabilityDto
+            {
+                Id = seat.Id,
+                SeatNumber = seat.SeatNumber,
+                SeatType = seat.SeatType,
+                IsAvailable = !bookedSeatIds.Contains(seat.Id),
+                Price = price
+            };
+        });
     }
 
     // Gets all bookings for the logged-in user
@@ -213,5 +213,55 @@ public class BookingService
             Status = booking.Status,
             ShowtimeId = booking.ShowtimeId
         });
+    }
+
+    // Gets detailed information for a booking owned by the logged-in user
+    public async Task<BookingDetailsDto?> GetBookingDetailsAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+
+        if (booking == null || booking.UserId != userId)
+        {
+            return null;
+        }
+
+        var showtime = await _showtimeRepository.GetByIdAsync(booking.ShowtimeId);
+
+        if (showtime == null)
+        {
+            return null;
+        }
+
+        var bookingSeats = await _bookingSeatRepository.FindAsync(bookingSeat =>
+            bookingSeat.BookingId == bookingId);
+
+        var seats = new List<BookingSeatDto>();
+
+        foreach (var bookingSeat in bookingSeats)
+        {
+            var seat = await _seatRepository.GetByIdAsync(bookingSeat.SeatId);
+
+            if (seat != null)
+            {
+                seats.Add(new BookingSeatDto
+                {
+                    SeatId = seat.Id,
+                    SeatNumber = seat.SeatNumber,
+                    SeatType = seat.SeatType,
+                    Price = bookingSeat.Price
+                });
+            }
+        }
+
+        return new BookingDetailsDto
+        {
+            Id = booking.Id,
+            BookingDate = booking.BookingDate,
+            Status = booking.Status,
+            ShowtimeId = booking.ShowtimeId,
+            ShowtimeStartTime = showtime.StartTime,
+            Seats = seats,
+            TotalPrice = bookingSeats.Sum(bookingSeat => bookingSeat.Price)
+        };
     }
 }

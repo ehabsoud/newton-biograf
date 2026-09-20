@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Navbar from "./components/Navbar"; 
+import Navbar from "./components/Navbar";
 import Home from "./pages/HomePage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -10,18 +10,19 @@ import AdminMovies from "./pages/AdminMovies";
 import BookingPage from "./pages/BookingPage";
 import MoviesPage from "./pages/MoviesPage";
 import ProfilePage from "./pages/ProfilePage";
+import BookingDetailsPage from "./pages/BookingDetailsPage";
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-      <Navbar /> 
+        <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/movies" element={<MoviesPage />} />
-          
+
 
           <Route
             path="/admin"
@@ -48,6 +49,14 @@ function App() {
             }
           />
           <Route
+            path="/bookings/:id"
+            element={
+              <ProtectedRoute>
+                <BookingDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/booking/:showtimeId"
             element={
               <ProtectedRoute>
@@ -55,7 +64,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          
+
         </Routes>
       </AuthProvider>
     </BrowserRouter>

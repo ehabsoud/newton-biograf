@@ -7,6 +7,21 @@ export interface CustomerBooking {
     showtimeId: number;
 }
 
+export interface BookingDetails {
+    id: number;
+    bookingDate: string;
+    status: string;
+    showtimeId: number;
+    showtimeStartTime: string;
+    seats: {
+        seatId: number;
+        seatNumber: string;
+        seatType: string;
+        price: number;
+    }[];
+    totalPrice: number;
+}
+
 // Reads validation errors out of ASP.NET Core's ValidationProblemDetails shape
 // ({ errors: { Field: ["message"] } }), or falls back to the raw response text
 // (the Bookings endpoints return plain-text error messages, not JSON).
@@ -33,6 +48,21 @@ export async function getCustomerBookings(
     onSessionExpired?: () => void
 ): Promise<CustomerBooking[]> {
     const response = await apiFetch("/Bookings", { method: "GET" }, token, onSessionExpired);
+
+    if (!response.ok) {
+        throw new Error(await parseErrorMessage(response));
+    }
+
+    return response.json();
+}
+
+// ---- Get details for a specific booking ----
+export async function getBookingDetails(
+    id: number,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<BookingDetails> {
+    const response = await apiFetch(`/Bookings/${id}`, { method: "GET" }, token, onSessionExpired);
 
     if (!response.ok) {
         throw new Error(await parseErrorMessage(response));
