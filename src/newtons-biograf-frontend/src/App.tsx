@@ -8,6 +8,7 @@ import Register from "./pages/Register";
 import Admin from "./pages/AdminDashboard";
 import AdminMovies from "./pages/AdminMovies";
 import AdminShowtimes from "./pages/AdminShowtimes";
+import AdminPricing from "./pages/AdminPricing";
 import BookingPage from "./pages/BookingPage";
 import MoviesPage from "./pages/MoviesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -47,6 +48,14 @@ function App() {
             element={
               <ProtectedRoute requireRole={["Admin", "Staff"]}>
                 <AdminShowtimes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/pricing"
+            element={
+              <ProtectedRoute requireRole="Admin">
+                <AdminPricing />
               </ProtectedRoute>
             }
           />
