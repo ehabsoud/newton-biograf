@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getCustomerBookings, cancelBooking, CustomerBooking } from "../services/bookingService";
+import { Link } from "react-router-dom";
 
 export default function ProfilePage() {
     const { token, handleSessionExpired } = useAuth();
@@ -59,6 +60,7 @@ export default function ProfilePage() {
                             <th>Showtime Id</th>
                             <th>Date</th>
                             <th>Status</th>
+                            <th>Details</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -75,6 +77,9 @@ export default function ProfilePage() {
                                     <td>{booking.showtimeId}</td>
                                     <td>{new Date(booking.bookingDate).toLocaleString()}</td>
                                     <td>{booking.status}</td>
+                                    <td>
+                                        <Link to={`/bookings/${booking.id}`}>View details</Link>
+                                    </td>
                                     <td>
                                         {booking.status !== "Cancelled" && (
                                             <button type="button" onClick={() => handleCancel(booking)}>
