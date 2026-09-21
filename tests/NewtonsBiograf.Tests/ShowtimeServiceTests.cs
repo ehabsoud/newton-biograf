@@ -378,4 +378,100 @@ public class ShowtimeServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
     }
+    
+    [Fact]
+    public async Task DeleteShowtimeAsync_WithNonExistentShowtime_ReturnsFalse()
+    {
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Showtime?)null);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.DeleteShowtimeAsync(99);
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public async Task DeleteShowtimeAsync_WithActiveBookings_ThrowsInvalidOperationException()
+    {
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var activeBooking = new Booking
+        {
+            Id = 1,
+            ShowtimeId = 1,
+            Status = "Confirmed",
+            UserId = "user-1"
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<Expression<Func<Booking, bool>>>()))
+            .ReturnsAsync(new List<Booking> { activeBooking });
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.DeleteShowtimeAsync(1));
+    }
+
+    [Fact]
+    public async Task DeleteShowtimeAsync_WithNoActiveBookings_DeletesAndReturnsTrue()
+    {
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+        showtimeRepositoryMock.Setup(r => r.SaveChangesAsync()).ReturnsAsync(true);
+
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<Expression<Func<Booking, bool>>>()))
+            .ReturnsAsync(new List<Booking>());
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.DeleteShowtimeAsync(1);
+
+        Assert.True(result);
+        showtimeRepositoryMock.Verify(r => r.Delete(It.IsAny<Showtime>()), Times.Once);
+        showtimeRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
+    }
 }
