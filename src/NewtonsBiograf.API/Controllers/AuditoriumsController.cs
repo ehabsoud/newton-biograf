@@ -113,6 +113,17 @@ public class AuditoriumsController : ControllerBase
         var auditorium = await _repository.GetByIdAsync(id);
         if (auditorium == null) return NotFound();
 
+        // Block deletion if any showtime (with or without bookings) is linked to this auditorium,
+        // so showtimes and their bookings are never removed implicitly.
+        var hasShowtimes = await _context.Showtimes.AnyAsync(s => s.AuditoriumId == id);
+        if (hasShowtimes)
+        {
+            return Conflict(new
+            {
+                message = "Cannot delete an auditorium that has showtimes. Remove or move its showtimes first."
+            });
+        }
+        
         _repository.Delete(auditorium);
         await _repository.SaveChangesAsync();
 
