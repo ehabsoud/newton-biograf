@@ -156,4 +156,226 @@ public class ShowtimeServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.CreateShowtimeAsync(dto));
     }
+
+    [Fact]
+    public async Task UpdateShowtimeAsync_WithValidData_SavesAndReturnsUpdatedShowtime()
+    {
+        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120,
+            Movie = movie
+        };
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        movieRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);
+
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        auditoriumRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(auditorium);
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+        // Includes the showtime itself in the auditorium's schedule, to verify that
+        // the update excludes it from the overlap check instead of conflicting with itself.
+        showtimeRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(new List<Showtime> { existingShowtime });
+        showtimeRepositoryMock.Setup(r => r.SaveChangesAsync()).ReturnsAsync(true);
+
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        // New time (18:30-20:30) still overlaps with the showtime's own original slot (18:00-20:00),
+        // which is fine since it's the same showtime being updated.
+        var dto = new ShowtimeDto
+        {
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 30, 0),
+            BasePrice = 150
+        };
+
+        var result = await showtimeService.UpdateShowtimeAsync(1, dto);
+
+        Assert.NotNull(result);
+        Assert.Equal(dto.StartTime, result!.StartTime);
+        Assert.Equal(150, result.BasePrice);
+        showtimeRepositoryMock.Verify(r => r.Update(It.IsAny<Showtime>()), Times.Once);
+        showtimeRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateShowtimeAsync_WithNonExistentShowtime_ReturnsNull()
+    {
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Showtime?)null);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var dto = new ShowtimeDto
+        {
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var result = await showtimeService.UpdateShowtimeAsync(99, dto);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task UpdateShowtimeAsync_WithNonExistentMovie_ThrowsArgumentException()
+    {
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        movieRepositoryMock.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Movie?)null);
+
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var dto = new ShowtimeDto
+        {
+            MovieId = 99,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
+    }
+
+    [Fact]
+    public async Task UpdateShowtimeAsync_WithNonExistentAuditorium_ThrowsArgumentException()
+    {
+        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
+
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        movieRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);
+
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        auditoriumRepositoryMock.Setup(r => r.GetByIdAsync(99)).ReturnsAsync((Auditorium?)null);
+
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var dto = new ShowtimeDto
+        {
+            MovieId = 1,
+            AuditoriumId = 99,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
+    }
+
+    [Fact]
+    public async Task UpdateShowtimeAsync_WithOverlappingShowtime_ThrowsInvalidOperationException()
+    {
+        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+
+        var existingShowtime = new Showtime
+        {
+            Id = 1,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 18, 0, 0),
+            BasePrice = 120
+        };
+
+        var otherShowtime = new Showtime
+        {
+            Id = 2,
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 19, 0, 0),
+            BasePrice = 120,
+            Movie = movie
+        };
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        movieRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);
+
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        auditoriumRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(auditorium);
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingShowtime);
+        showtimeRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(new List<Showtime> { otherShowtime });
+
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        // Overlaps with otherShowtime (19:00-21:00): starts at 19:30, same auditorium.
+        var dto = new ShowtimeDto
+        {
+            MovieId = 1,
+            AuditoriumId = 1,
+            StartTime = new DateTime(2026, 10, 1, 19, 30, 0),
+            BasePrice = 120
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
+    }
 }
