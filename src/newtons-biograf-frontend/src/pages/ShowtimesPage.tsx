@@ -9,11 +9,21 @@ export default function ShowtimesPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
 
+    // Filter state - all optional, an empty value means "no restriction".
+    const [dateFilter, setDateFilter] = useState("");
+    const [auditoriumFilter, setAuditoriumFilter] = useState("");
+    const [genreFilter, setGenreFilter] = useState("");
+
     // Load the public showtime list when the page is first opened.
     useEffect(() => {
         async function loadShowtimes() {
+            setIsLoading(true);
             try {
-                const data = await getShowtimes();
+                const data = await getShowtimes({
+                    date: dateFilter || undefined,
+                    auditorium: auditoriumFilter ? Number(auditoriumFilter): undefined,
+                    genre: genreFilter || undefined,
+                });
                 setShowtimes(data);
             } catch (err) {
                 console.error(err);
@@ -24,7 +34,7 @@ export default function ShowtimesPage() {
         }
 
         loadShowtimes();
-    }, []);
+    }, [dateFilter, auditoriumFilter, genreFilter]);
 
     if (isLoading) {
         return <p>Loading showtimes...</p>;
@@ -37,6 +47,48 @@ export default function ShowtimesPage() {
     return (
         <div>
             <h1>Showtimes</h1>
+
+            <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
+                <label>
+                    Date:{" "}
+                    <input
+                        type="date"
+                        value={dateFilter}
+                        onChange={(e) => setDateFilter(e.target.value)}
+                    />
+                </label>
+
+                <label>
+                    Auditorium ID:{" "}
+                    <input
+                        type="number"
+                        min={1}
+                        value={auditoriumFilter}
+                        onChange={(e) => setAuditoriumFilter(e.target.value)}
+                        placeholder="Any"
+                    />
+                </label>
+
+                <label>
+                    Genre:{" "}
+                    <input
+                        type="text"
+                        value={genreFilter}
+                        onChange={(e) => setGenreFilter(e.target.value)}
+                        placeholder="Any"
+                    />
+                </label>
+
+                <button
+                    onClick={() => {
+                        setDateFilter("");
+                        setAuditoriumFilter("");
+                        setGenreFilter("");
+                    }}
+                >
+                    Clear filters
+                </button>
+            </div>
 
             {showtimes.length === 0 ? (
                 <p>No showtimes are currently available.</p>
