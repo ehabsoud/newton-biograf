@@ -10,6 +10,7 @@ export default function ProfilePage() {
     const [listError, setListError] = useState("");
     const [isLoading, setIsLoading] = useState(true);
 
+    // Loads the customer's booking history and handles API errors.
     const loadBookings = async () => {
         setListError("");
         setIsLoading(true);
@@ -17,8 +18,9 @@ export default function ProfilePage() {
         try {
             const list = await getCustomerBookings(token, handleSessionExpired);
             setBookings(list);
-        } catch (err: any) {
-            setListError(err.message || "Failed to load bookings.");
+        } catch (err) {
+            console.error("Failed to load bookings:", err);
+            setListError("We could not load your bookings. Please try again later.");
         } finally {
             setIsLoading(false);
         }
@@ -48,6 +50,7 @@ export default function ProfilePage() {
 
             {listError && <p style={{ color: "red" }}>{listError}</p>}
 
+            {/* Show a clear empty state when the customer has no booking history. */}
             {!isLoading && !listError && bookings.length === 0 && (
                 <p>You have no bookings yet.</p>
             )}
