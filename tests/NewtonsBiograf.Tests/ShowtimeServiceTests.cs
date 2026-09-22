@@ -378,6 +378,54 @@ public class ShowtimeServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
     }
+
+    [Fact]
+public async Task GetAllShowtimesAsync_ReturnsMovieAuditoriumDateAndTime()
+{
+    var movie = new Movie(1, "Inception", "Test description", "Sci-Fi", 148, 15);
+    var auditorium = new Auditorium
+    {
+        Id = 1,
+        Name = "Auditorium 1",
+        Capacity = 50
+    };
+
+    var startTime = new DateTime(2026, 9, 25, 18, 30, 0);
+
+    var showtime = new Showtime
+    {
+        Id = 1,
+        MovieId = movie.Id,
+        AuditoriumId = auditorium.Id,
+        StartTime = startTime,
+        BasePrice = 120,
+        Movie = movie,
+        Auditorium = auditorium
+    };
+
+    var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+    showtimeRepositoryMock
+        .Setup(r => r.GetAllAsync(
+            It.IsAny<Expression<Func<Showtime, object>>[]>()))
+        .ReturnsAsync(new List<Showtime> { showtime });
+
+    var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+    var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+    var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+    var showtimeService = new ShowtimeService(
+        showtimeRepositoryMock.Object,
+        movieRepositoryMock.Object,
+        auditoriumRepositoryMock.Object,
+        bookingRepositoryMock.Object);
+
+    var result = (await showtimeService.GetAllShowtimesAsync()).Single();
+
+    Assert.Equal("Inception", result.MovieTitle);
+    Assert.Equal("Auditorium 1", result.AuditoriumName);
+    Assert.Equal(new DateTime(2026, 9, 25), result.StartTime.Date);
+    Assert.Equal(new TimeSpan(18, 30, 0), result.StartTime.TimeOfDay);
+}
     
     [Fact]
     public async Task DeleteShowtimeAsync_WithNonExistentShowtime_ReturnsFalse()

@@ -38,6 +38,8 @@ describe("ShowtimesPage", () => {
 
         expect(await screen.findByText("Inception")).toBeInTheDocument();
         expect(screen.getByText("Auditorium 1")).toBeInTheDocument();
+        expect(screen.getByText("2026-09-25")).toBeInTheDocument();
+        expect(screen.getByText("18:30")).toBeInTheDocument();
     });
 
     it("shows an empty state when no showtimes are available", async () => {
