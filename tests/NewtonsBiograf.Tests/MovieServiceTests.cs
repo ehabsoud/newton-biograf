@@ -35,7 +35,7 @@ public class MovieServiceTests
         repositoryMock.Verify(r => r.AddAsync(It.IsAny<Movie>()), Times.Once);
         repositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
-    
+
     [Fact]
     public async Task GetMovieByIdAsync_WithExistingId_ReturnsMovie()
     {
@@ -65,7 +65,7 @@ public class MovieServiceTests
 
         Assert.Null(result);
     }
-    
+
     [Fact]
     public async Task UpdateMovieAsync_WithExistingId_UpdatesAndReturnsMovie()
     {
@@ -113,7 +113,7 @@ public class MovieServiceTests
         repositoryMock.Verify(r => r.Update(It.IsAny<Movie>()), Times.Never);
         repositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
-    
+
     [Fact]
     public async Task DeleteMovieAsync_WithExistingId_DeletesAndReturnsTrue()
     {
@@ -145,5 +145,53 @@ public class MovieServiceTests
         Assert.False(result);
         repositoryMock.Verify(r => r.Delete(It.IsAny<Movie>()), Times.Never);
         repositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetAllMoviesAsync_ReturnsAllMoviesWithCorrectDetails()
+    {
+        var movies = new List<Movie>
+    {
+        new Movie(
+            1,
+            "Inception",
+            "A thief enters people's dreams.",
+            "Sci-Fi",
+            148,
+            15
+        ),
+        new Movie(
+            2,
+            "The Lion King",
+            "A young lion must reclaim his kingdom.",
+            "Animation",
+            88,
+            7
+        )
+    };
+
+        var repositoryMock = new Mock<ICinemaRepository<Movie>>();
+
+        repositoryMock
+            .Setup(r => r.FindAsync(It.IsAny<System.Linq.Expressions.Expression<Func<Movie, bool>>>()))
+            .ReturnsAsync(movies);
+
+        var movieService = new MovieService(repositoryMock.Object);
+
+        var result = (await movieService.GetAllMoviesAsync()).ToList();
+
+        Assert.Equal(2, result.Count);
+
+        Assert.Equal("Inception", result[0].Title);
+        Assert.Equal("Sci-Fi", result[0].Genre);
+        Assert.Equal(15, result[0].AgeRating);
+        Assert.Equal(148, result[0].DurationMinutes);
+        Assert.Equal("A thief enters people's dreams.", result[0].Description);
+
+        Assert.Equal("The Lion King", result[1].Title);
+        Assert.Equal("Animation", result[1].Genre);
+        Assert.Equal(7, result[1].AgeRating);
+        Assert.Equal(88, result[1].DurationMinutes);
+        Assert.Equal("A young lion must reclaim his kingdom.", result[1].Description);
     }
 }
