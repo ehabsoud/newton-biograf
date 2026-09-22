@@ -361,4 +361,85 @@ public async Task GetCustomerBookingsAsync_ReturnsBookingStatus()
     Assert.Single(result);
     Assert.Equal("Confirmed", result.Single().Status);
 }
+
+[Fact]
+public async Task GetBookingDetailsAsync_WithValidBooking_ReturnsSeatsTimeAndStatus()
+{
+    var booking = new Booking
+    {
+        Id = 1,
+        UserId = UserId,
+        ShowtimeId = 1,
+        BookingDate = DateTime.UtcNow,
+        Status = "Confirmed"
+    };
+
+    var bookingSeats = new List<BookingSeat>
+    {
+        new()
+        {
+            Id = 1,
+            BookingId = 1,
+            SeatId = 1,
+            ShowtimeId = 1,
+            IsActive = true,
+            Price = 100m
+        },
+        new()
+        {
+            Id = 2,
+            BookingId = 1,
+            SeatId = 2,
+            ShowtimeId = 1,
+            IsActive = true,
+            Price = 150m
+        }
+    };
+
+    var (service, _, _) = CreateService(
+        existingBookings: new List<Booking> { booking },
+        existingBookingSeats: bookingSeats);
+
+    var result = await service.GetBookingDetailsAsync(1, UserId);
+
+    Assert.NotNull(result);
+    Assert.Equal("Confirmed", result!.Status);
+    Assert.Equal(1, result.ShowtimeId);
+    Assert.NotEqual(default, result.ShowtimeStartTime);
+    Assert.Equal(2, result.Seats.Count);
+    Assert.Contains(result.Seats, seat =>
+        seat.SeatNumber == "A1" && seat.SeatType == "Standard");
+    Assert.Contains(result.Seats, seat =>
+        seat.SeatNumber == "A2" && seat.SeatType == "VIP");
+    Assert.Equal(250m, result.TotalPrice);
+}
+
+[Fact]
+public async Task GetBookingDetailsAsync_WithNonExistentBooking_ReturnsNull()
+{
+    var (service, _, _) = CreateService();
+
+    var result = await service.GetBookingDetailsAsync(99, UserId);
+
+    Assert.Null(result);
+}
+
+[Fact]
+public async Task GetBookingDetailsAsync_WhenBookingBelongsToAnotherUser_ReturnsNull()
+{
+    var booking = new Booking
+    {
+        Id = 1,
+        UserId = "other-user",
+        ShowtimeId = 1,
+        Status = "Confirmed"
+    };
+
+    var (service, _, _) = CreateService(
+        existingBookings: new List<Booking> { booking });
+
+    var result = await service.GetBookingDetailsAsync(1, UserId);
+
+    Assert.Null(result);
+}
 }
