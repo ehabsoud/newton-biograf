@@ -12,6 +12,7 @@ export default function Navbar() {
             <Link to="/showtimes">Visningar</Link>
             <Link to="/profile">Mina bokningar</Link>
             {isStaffOrAdmin && <Link to="/admin/showtimes">Hantera visningar</Link>}
+            {isStaffOrAdmin && <Link to="/admin/showtimes-overview">Visningsöversikt</Link>}
             <Link to="/login">Logga in</Link>
             <Link to="/register">Registrera</Link>
         </nav>
