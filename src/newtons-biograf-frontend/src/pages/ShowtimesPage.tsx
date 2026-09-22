@@ -24,6 +24,7 @@ export default function ShowtimesPage() {
     useEffect(() => {
         async function loadShowtimes() {
             setIsLoading(true);
+            setError("");
             try {
                 const data = await getShowtimes({
                     date: dateFilter || undefined,
@@ -41,10 +42,6 @@ export default function ShowtimesPage() {
 
         loadShowtimes();
     }, [dateFilter, auditoriumFilter, genreFilter]);
-
-    if (error) {
-        return <p>{error}</p>;
-    }
 
     return (
         <div>
@@ -92,7 +89,9 @@ export default function ShowtimesPage() {
                 </button>
             </div>
 
-            {isLoading ? (
+            {error ? (
+                <p>{error}</p>
+            ) : isLoading ? (
                 <p>Loading showtimes...</p>
             ) : showtimes.length === 0 ? (
                 <p>No showtimes are currently available.</p>
