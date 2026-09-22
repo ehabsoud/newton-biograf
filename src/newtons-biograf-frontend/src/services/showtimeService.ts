@@ -40,8 +40,21 @@ async function parseErrorMessage(response: Response): Promise<string> {
 }
 
 // ---- List showtimes (public, no auth required) ----
-export async function getShowtimes(): Promise<Showtime[]> {
-  const response = await apiFetch("/Showtimes");
+// Optional filters match the backend's query parameters: date (matches the
+// whole day, time ignored), auditoriumId, and genre.
+export async function getShowtimes(filters?: {
+  date?: string;
+  auditoriumId?: number;
+  genre?: string;
+}): Promise<Showtime[]> {
+  const params = new URLSearchParams();
+  if (filters?.date) params.append("date", filters.date);
+  if (filters?.auditoriumId !== undefined) params.append("auditoriumId", String(filters.auditoriumId));
+  if (filters?.genre) params.append("genre", filters.genre);
+  
+  const query = params.toString();
+  const response = await apiFetch(`/Showtimes${query ? `?${query}` : ""}`);
+  
   if (!response.ok) {
     throw new Error(`Failed to load showtimes (status ${response.status})`);
   }
