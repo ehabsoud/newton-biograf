@@ -19,7 +19,7 @@ export default function ShowtimesPage() {
         const timeout = setTimeout(() => setGenreFilter(genreInput), 300);
         return () => clearTimeout(timeout);
     }, [genreInput]);
-    
+
     // Load the public showtime list when the page is first opened.
     useEffect(() => {
         async function loadShowtimes() {
@@ -113,9 +113,9 @@ export default function ShowtimesPage() {
                                 <tr key={showtime.id}>
                                     <td>{showtime.movieTitle}</td>
                                     <td>{showtime.auditoriumName}</td>
-                                    <td>{startTime.toLocaleDateString()}</td>
+                                    <td>{startTime.toLocaleDateString("sv-SE")}</td>
                                     <td>
-                                        {startTime.toLocaleTimeString([], {
+                                        {startTime.toLocaleTimeString("sv-SE", {
                                             hour: "2-digit",
                                             minute: "2-digit",
                                         })}
