@@ -80,3 +80,21 @@ export async function createShowtime(
 
   return response.json();
 }
+
+// ---- Delete showtime (admin and staff) ----
+export async function deleteShowtime(
+  id: number,
+  token: string | null,
+  onSessionExpired?: () => void
+): Promise<void> {
+  const response = await apiFetch(
+    `/Showtimes/${id}`,
+    { method: "DELETE" },
+    token,
+    onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+}

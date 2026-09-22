@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getMovies, Movie } from "../services/movieService";
 import { getAuditoriums, Auditorium } from "../services/auditoriumService";
-import { getShowtimes, createShowtime, Showtime } from "../services/showtimeService";
+import { getShowtimes, createShowtime, deleteShowtime, Showtime } from "../services/showtimeService";
 
 const DEFAULT_PRICE = 120;
 
@@ -89,6 +89,25 @@ export default function AdminShowtimes() {
       loadShowtimes();
     } catch (err: any) {
       setFormError(err.message || "Failed to save showtime. Please try again.");
+    }
+  };
+
+  const handleDelete = async (showtimeId: number) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this showtime?"
+    );
+
+    if (!confirmed) return;
+
+    setListError("");
+
+    try {
+      await deleteShowtime(showtimeId, token, handleSessionExpired);
+      setShowtimes((current) =>
+        current.filter((showtime) => showtime.id !== showtimeId)
+      );
+    } catch (err: any) {
+      setListError(err.message || "Failed to delete showtime.");
     }
   };
 
@@ -196,6 +215,7 @@ export default function AdminShowtimes() {
               <th>Date</th>
               <th>Time</th>
               <th>Price</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -206,6 +226,14 @@ export default function AdminShowtimes() {
                 <td>{showtime.startTime.slice(0, 10)}</td>
                 <td>{showtime.startTime.slice(11, 16)}</td>
                 <td>{showtime.basePrice} SEK</td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(showtime.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
