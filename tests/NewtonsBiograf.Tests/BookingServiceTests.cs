@@ -318,4 +318,47 @@ public class BookingServiceTests
 
         Assert.Equal("Cancelled", history.Single(b => b.Id == 1).Status);
     }
+
+[Fact]
+public async Task GetCustomerBookingsAsync_ReturnsOnlyBookingsForCurrentUser()
+{
+    var bookings = new List<Booking>
+    {
+        new() { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" },
+        new() { Id = 2, UserId = "other-user", ShowtimeId = 1, Status = "Confirmed" }
+    };
+
+    var (service, _, _) = CreateService(existingBookings: bookings);
+
+    var result = await service.GetCustomerBookingsAsync(UserId);
+
+    Assert.Single(result);
+    Assert.Equal(1, result.Single().Id);
+}
+
+[Fact]
+public async Task GetCustomerBookingsAsync_WithNoBookings_ReturnsEmptyList()
+{
+    var (service, _, _) = CreateService();
+
+    var result = await service.GetCustomerBookingsAsync(UserId);
+
+    Assert.Empty(result);
+}
+
+[Fact]
+public async Task GetCustomerBookingsAsync_ReturnsBookingStatus()
+{
+    var bookings = new List<Booking>
+    {
+        new() { Id = 1, UserId = UserId, ShowtimeId = 1, Status = "Confirmed" }
+    };
+
+    var (service, _, _) = CreateService(existingBookings: bookings);
+
+    var result = await service.GetCustomerBookingsAsync(UserId);
+
+    Assert.Single(result);
+    Assert.Equal("Confirmed", result.Single().Status);
+}
 }
