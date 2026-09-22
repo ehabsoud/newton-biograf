@@ -123,7 +123,7 @@ public class AuditoriumsController : ControllerBase
                 message = "Cannot delete an auditorium that has showtimes. Remove or move its showtimes first."
             });
         }
-        
+
         _repository.Delete(auditorium);
         await _repository.SaveChangesAsync();
 

@@ -135,12 +135,26 @@ public class ShowtimeService : IShowtimeService
     };
     
     // Uses the generic repository's Include-aware overload to eagerly load
-    // the related Movie and Auditorium data needed for the public listing.
-    public async Task<IEnumerable<ShowtimeDto>> GetAllShowtimesAsync()
+    // the related Movie and Auditorium data, then filters in memory with LINQ.
+    // Genre requires a join against Movie since it isn't a field on Showtime itself.
+    public async Task<IEnumerable<ShowtimeDto>> GetAllShowtimesAsync(
+        DateTime? date = null,
+        int? auditoriumId = null,
+        string? genre = null)
     {
         var showtimes = await _repository.GetAllAsync(s => s.Movie, s => s.Auditorium);
-
-        return showtimes.Select(s => new ShowtimeDto
+        
+        var filtered = showtimes.AsEnumerable();
+        if (date.HasValue)
+            filtered = filtered.Where(s => s.StartTime.Date == date.Value.Date);
+        
+        if (auditoriumId.HasValue)
+            filtered = filtered.Where(s => s.AuditoriumId == auditoriumId.Value);
+        
+        if (!string.IsNullOrWhiteSpace(genre))
+            filtered = filtered.Where(s => s.Movie.Genre.Equals(genre, StringComparison.OrdinalIgnoreCase));
+            
+        return filtered.Select(s => new ShowtimeDto
         {
             Id = s.Id,
             MovieId = s.MovieId,

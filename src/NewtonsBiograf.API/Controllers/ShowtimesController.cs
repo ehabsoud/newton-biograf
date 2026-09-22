@@ -40,9 +40,12 @@ public class ShowtimesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetShowtimes()
+    public async Task<IActionResult> GetShowtimes(
+        [FromQuery] DateTime? date, 
+        [FromQuery] int? auditoriumId, 
+        [FromQuery] string? genre)
     {
-        var showtimes = await _showtimeService.GetAllShowtimesAsync();
+        var showtimes = await _showtimeService.GetAllShowtimesAsync(date, auditoriumId, genre);
         return Ok(showtimes);
     }
     
