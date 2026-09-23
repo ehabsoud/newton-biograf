@@ -1,27 +1,33 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Navbar from "./components/Navbar"; 
+import Navbar from "./components/Navbar";
 import Home from "./pages/HomePage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/AdminDashboard";
 import AdminMovies from "./pages/AdminMovies";
+import AdminAuditoriums from "./pages/AdminAuditoriums";
+import AdminShowtimes from "./pages/AdminShowtimes";
+import AdminPricing from "./pages/AdminPricing";
+import StaffShowtimesOverview from "./pages/StaffShowtimesOverview";
 import BookingPage from "./pages/BookingPage";
 import MoviesPage from "./pages/MoviesPage";
 import ProfilePage from "./pages/ProfilePage";
+import BookingDetailsPage from "./pages/BookingDetailsPage";
+import ShowtimesPage from "./pages/ShowtimesPage";
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-      <Navbar /> 
+        <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/movies" element={<MoviesPage />} />
-          
+          <Route path="/showtimes" element={<ShowtimesPage />} />
 
           <Route
             path="/admin"
@@ -40,6 +46,38 @@ function App() {
             }
           />
           <Route
+            path="/admin/auditoriums"
+            element={
+             <ProtectedRoute requireRole="Admin">
+              <AdminAuditoriums />
+             </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/showtimes"
+            element={
+              <ProtectedRoute requireRole={["Admin", "Staff"]}>
+                <AdminShowtimes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/showtimes-overview"
+            element={
+              <ProtectedRoute requireRole={["Admin", "Staff"]}>
+                <StaffShowtimesOverview />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/pricing"
+            element={
+              <ProtectedRoute requireRole="Admin">
+                <AdminPricing />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile"
             element={
               <ProtectedRoute>
@@ -48,14 +86,22 @@ function App() {
             }
           />
           <Route
-            path="/booking"
+            path="/bookings/:id"
+            element={
+              <ProtectedRoute>
+                <BookingDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/booking/:showtimeId"
             element={
               <ProtectedRoute>
                 <BookingPage />
               </ProtectedRoute>
             }
           />
-          
+
         </Routes>
       </AuthProvider>
     </BrowserRouter>

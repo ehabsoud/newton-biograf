@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -5,12 +6,37 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
+using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.Models;
 
 namespace NewtonsBiograf.Tests;
 
 public static class TestHelpers
 {
+    // Builds an ICinemaRepository<T> mock backed by an in-memory list, so FindAsync/GetByIdAsync
+    // behave like the real EF-backed repository without needing a database.
+    public static Mock<ICinemaRepository<T>> CreateRepositoryMock<T>(List<T> items, Func<T, int> idSelector) where T : class
+    {
+        var mock = new Mock<ICinemaRepository<T>>();
+
+        mock.Setup(r => r.GetAllAsync())
+            .ReturnsAsync(() => items.ToList());
+
+        mock.Setup(r => r.GetByIdAsync(It.IsAny<int>()))
+            .ReturnsAsync((int id) => items.FirstOrDefault(item => idSelector(item) == id));
+
+        mock.Setup(r => r.FindAsync(It.IsAny<Expression<Func<T, bool>>>()))
+            .ReturnsAsync((Expression<Func<T, bool>> predicate) => items.Where(predicate.Compile()).ToList());
+
+        mock.Setup(r => r.AddAsync(It.IsAny<T>()))
+            .Callback<T>(item => items.Add(item))
+            .Returns(Task.CompletedTask);
+
+        mock.Setup(r => r.SaveChangesAsync()).ReturnsAsync(true);
+
+        return mock;
+    }
+
     public static Mock<UserManager<User>> CreateMockUserManager()
     {
         var store = new Mock<IUserStore<User>>();
