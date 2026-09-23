@@ -11,8 +11,17 @@ export default function MovieCard({ movie, actions }: MovieCardProps) {
     return (
         <article className="card nb-movie-card">
             <div className="card-body d-flex flex-column flex-md-row gap-3">
-                <div className="nb-movie-icon d-none d-md-flex">
-                    <i className="bi bi-film"></i>
+                <div className="nb-movie-icon d-flex overflow-hidden p-0" style={{ width: "90px", height: "135px" }}>
+                    {movie.posterUrl ? (
+                        <img
+                            src={movie.posterUrl}
+                            alt=""
+                            className="w-100 h-100"
+                            style={{ objectFit: "cover" }}
+                        />
+                    ) : (
+                        <i className="bi bi-film fs-2"></i>
+                    )}
                 </div>
 
                 <div className="flex-grow-1 min-w-0">

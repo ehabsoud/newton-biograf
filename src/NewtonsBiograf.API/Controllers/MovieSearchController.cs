@@ -17,7 +17,7 @@ public class MovieSearchController : ControllerBase
 
     // Admin-only, since this is meant to help pre-fill the "create movie" form,
     // not a public feature.
-    [Authorize(Roles = "Admin,Staff")]
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Search([FromQuery] string title)
     {

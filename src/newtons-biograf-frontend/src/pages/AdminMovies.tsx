@@ -8,8 +8,10 @@ import {
   createMovie,
   updateMovie,
   deleteMovie,
+  searchMovies,
   Movie,
   MovieInput,
+  TmdbMovieResult,
 } from "../services/movieService";
 
 const emptyForm: MovieInput = {
@@ -18,6 +20,7 @@ const emptyForm: MovieInput = {
   durationMinutes: 0,
   genre: "",
   ageRating: 0,
+  posterUrl: null,
 };
 
 export default function AdminMovies() {
@@ -38,6 +41,11 @@ export default function AdminMovies() {
   const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<TmdbMovieResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState("");
+
   const loadMovies = async () => {
     setListError("");
     try {
@@ -56,6 +64,9 @@ export default function AdminMovies() {
     setEditingId(null);
     setForm(emptyForm);
     setFormError("");
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchError("");
     setShowMovieModal(true);
   };
 
@@ -67,8 +78,12 @@ export default function AdminMovies() {
       durationMinutes: movie.durationMinutes,
       genre: movie.genre,
       ageRating: movie.ageRating,
+      posterUrl: movie.posterUrl,
     });
     setFormError("");
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchError("");
     setShowMovieModal(true);
   };
 
@@ -77,6 +92,37 @@ export default function AdminMovies() {
     setEditingId(null);
     setForm(emptyForm);
     setFormError("");
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearchError("");
+  };
+
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) return;
+    setSearching(true);
+    setSearchError("");
+    try {
+      const results = await searchMovies(searchQuery, token, handleSessionExpired);
+      setSearchResults(results);
+    } catch (err: any) {
+      setSearchError(err.message || "Search failed. Please try again.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+// Fills the form with a TMDB result's data (used when adding a movie).
+  const handleSelectResult = (result: TmdbMovieResult) => {
+    setForm({
+      ...form,
+      title: result.title,
+      description: result.description,
+      posterUrl: result.posterUrl,
+      genre: result.genre || form.genre,
+      durationMinutes: result.durationMinutes || form.durationMinutes,
+    });
+    setSearchResults([]);
+    setSearchQuery("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -190,6 +236,65 @@ export default function AdminMovies() {
         }
       >
         <form id="movie-form" onSubmit={handleSubmit}>
+            {editingId === null && (
+                <div className="mb-3 p-3 border rounded bg-body-tertiary">
+                  <label htmlFor="tmdbSearch" className="form-label fw-semibold">
+                    Search TMDB (optional)
+                  </label>
+                  <div className="d-flex gap-2">
+                    <input
+                        type="text"
+                        id="tmdbSearch"
+                        className="form-control"
+                        placeholder="e.g. Inception"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleSearch();
+                          }
+                        }}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-outline-secondary"
+                        onClick={handleSearch}
+                        disabled={searching || !searchQuery.trim()}
+                    >
+                      {searching ? (
+                          <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      ) : (
+                          "Search"
+                      )}
+                    </button>
+                  </div>
+
+                  {searchError && (
+                      <p className="text-danger small mt-2 mb-0">{searchError}</p>
+                  )}
+
+                  {searchResults.length > 0 && (
+                      <div className="d-flex flex-column gap-2 mt-3" style={{ maxHeight: "240px", overflowY: "auto" }}>
+                        {searchResults.map((result, index) => (
+                            <button
+                                type="button"
+                                key={index}
+                                className="btn btn-outline-secondary d-flex align-items-center gap-2 text-start"
+                                onClick={() => handleSelectResult(result)}
+                            >
+                              <img
+                                  src={result.posterUrl || "/no-poster.svg"}
+                                  alt=""
+                                  style={{ width: "40px", height: "60px", objectFit: "cover" }}
+                              />
+                              <span>{result.title}</span>
+                            </button>
+                        ))}
+                      </div>
+                  )}
+                </div>
+            )}
           <div className="mb-3">
             <label htmlFor="title" className="form-label">Title</label>
             <input
