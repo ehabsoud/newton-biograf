@@ -139,7 +139,7 @@ export default function ProfilePage() {
                         {user?.fullName ? `Hi ${user.fullName.split(" ")[0]}! ` : ""}Here are your tickets.
                     </p>
                 </div>
-                <Link to="/movies" className="btn btn-primary">
+                <Link to="/" className="btn btn-primary">
                     <i className="bi bi-plus-lg me-2"></i>Book more tickets
                 </Link>
             </div>
@@ -166,7 +166,7 @@ export default function ProfilePage() {
                 <div className="text-center py-5">
                     <i className="bi bi-ticket-perforated display-5 text-body-secondary"></i>
                     <p className="text-body-secondary mt-3">You have no bookings yet.</p>
-                    <Link to="/movies" className="btn btn-primary">Browse movies</Link>
+                    <Link to="/" className="btn btn-primary">Browse movies</Link>
                 </div>
             ) : (
                 <>

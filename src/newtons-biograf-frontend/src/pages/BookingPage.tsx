@@ -78,7 +78,7 @@ export default function BookingPage() {
 
     return (
         <div className="container py-4">
-            <Link to="/movies" className="small text-decoration-none">
+            <Link to="/" className="small text-decoration-none">
                 <i className="bi bi-arrow-left me-1"></i>Back to movies
             </Link>
 
