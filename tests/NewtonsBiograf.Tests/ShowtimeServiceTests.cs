@@ -5,6 +5,7 @@ using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Models;
 using NewtonsBiograf.API.Services;
 
+
 namespace NewtonsBiograf.Tests;
 
 public class ShowtimeServiceTests
@@ -378,7 +379,289 @@ public class ShowtimeServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => showtimeService.UpdateShowtimeAsync(1, dto));
     }
-    
+
+    [Fact]
+public async Task GetAllShowtimesAsync_ReturnsMovieAuditoriumDateAndTime()
+{
+    var movie = new Movie(1, "Inception", "Test description", "Sci-Fi", 148, 15);
+    var auditorium = new Auditorium
+    {
+        Id = 1,
+        Name = "Auditorium 1",
+        Capacity = 50
+    };
+
+    var startTime = new DateTime(2026, 9, 25, 18, 30, 0);
+
+    var showtime = new Showtime
+    {
+        Id = 1,
+        MovieId = movie.Id,
+        AuditoriumId = auditorium.Id,
+        StartTime = startTime,
+        BasePrice = 120,
+        Movie = movie,
+        Auditorium = auditorium
+    };
+
+    var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+    showtimeRepositoryMock
+        .Setup(r => r.GetAllAsync(
+            It.IsAny<Expression<Func<Showtime, object>>[]>()))
+        .ReturnsAsync(new List<Showtime> { showtime });
+
+    var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+    var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+    var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+    var showtimeService = new ShowtimeService(
+        showtimeRepositoryMock.Object,
+        movieRepositoryMock.Object,
+        auditoriumRepositoryMock.Object,
+        bookingRepositoryMock.Object);
+
+    var result = (await showtimeService.GetAllShowtimesAsync()).Single();
+
+    Assert.Equal("Inception", result.MovieTitle);
+    Assert.Equal("Auditorium 1", result.AuditoriumName);
+    Assert.Equal(new DateTime(2026, 9, 25), result.StartTime.Date);
+    Assert.Equal(new TimeSpan(18, 30, 0), result.StartTime.TimeOfDay);
+}
+
+    [Fact]
+    public async Task GetAllShowtimesAsync_WithDateFilter_ReturnsOnlyMatchingDate()
+    {
+        var showtimes = new List<Showtime>
+        {
+            new Showtime
+            {
+                Id = 1,
+                MovieId = 1,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 14, 0, 0),
+                BasePrice = 120,
+                Movie = new Movie(1, "Interstellar", "desc", "Sci-Fi", 169, 12),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            },
+            new Showtime
+            {
+                Id = 2,
+                MovieId = 2,
+                AuditoriumId = 2,
+                StartTime = new DateTime(2026, 9, 23, 18, 0, 0),
+                BasePrice = 100,
+                Movie = new Movie(2, "Bee Movie", "desc", "Animation", 91, 0),
+                Auditorium = new Auditorium { Id = 2, Name = "Auditorium 2" }
+            }
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock
+            .Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(showtimes);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.GetAllShowtimesAsync(date: new DateTime(2026, 9, 22));
+
+        var showtime = Assert.Single(result);
+        Assert.Equal(1, showtime.Id);
+    }
+
+    [Fact]
+    public async Task GetAllShowtimesAsync_WithAuditoriumFilter_ReturnsOnlyMatchingAuditorium()
+    {
+        var showtimes = new List<Showtime>
+        {
+            new Showtime
+            {
+                Id = 1,
+                MovieId = 1,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 14, 0, 0),
+                BasePrice = 120,
+                Movie = new Movie(1, "Interstellar", "desc", "Sci-Fi", 169, 12),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            },
+            new Showtime
+            {
+                Id = 2,
+                MovieId = 2,
+                AuditoriumId = 2,
+                StartTime = new DateTime(2026, 9, 22, 18, 0, 0),
+                BasePrice = 100,
+                Movie = new Movie(2, "Bee Movie", "desc", "Animation", 91, 0),
+                Auditorium = new Auditorium { Id = 2, Name = "Auditorium 2" }
+            }
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock
+            .Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(showtimes);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.GetAllShowtimesAsync(auditoriumId: 2);
+
+        var showtime = Assert.Single(result);
+        Assert.Equal(2, showtime.Id);
+    }
+
+    [Fact]
+    public async Task GetAllShowtimesAsync_WithGenreFilter_ReturnsOnlyMatchingGenre()
+    {
+        var showtimes = new List<Showtime>
+        {
+            new Showtime
+            {
+                Id = 1,
+                MovieId = 1,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 14, 0, 0),
+                BasePrice = 120,
+                Movie = new Movie(1, "Interstellar", "desc", "Sci-Fi", 169, 12),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            },
+            new Showtime
+            {
+                Id = 2,
+                MovieId = 2,
+                AuditoriumId = 2,
+                StartTime = new DateTime(2026, 9, 22, 18, 0, 0),
+                BasePrice = 100,
+                Movie = new Movie(2, "Bee Movie", "desc", "Animation", 91, 0),
+                Auditorium = new Auditorium { Id = 2, Name = "Auditorium 2" }
+            }
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock
+            .Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(showtimes);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        // Confirms genre matching is case-insensitive, matching MovieService's convention.
+        var result = await showtimeService.GetAllShowtimesAsync(genre: "sci-fi");
+
+        var showtime = Assert.Single(result);
+        Assert.Equal(1, showtime.Id);
+    }
+
+    [Fact]
+    public async Task GetAllShowtimesAsync_WithCombinedFilters_ReturnsOnlyMatchingAll()
+    {
+        var showtimes = new List<Showtime>
+        {
+            new Showtime
+            {
+                Id = 1,
+                MovieId = 1,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 14, 0, 0),
+                BasePrice = 120,
+                Movie = new Movie(1, "Interstellar", "desc", "Sci-Fi", 169, 12),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            },
+            // Same auditorium and date as above, but a different genre - should be excluded.
+            new Showtime
+            {
+                Id = 2,
+                MovieId = 3,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 18, 0, 0),
+                BasePrice = 100,
+                Movie = new Movie(3, "Some Comedy", "desc", "Comedy", 100, 7),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            }
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock
+            .Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(showtimes);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.GetAllShowtimesAsync(
+            date: new DateTime(2026, 9, 22),
+            auditoriumId: 1,
+            genre: "Sci-Fi");
+
+        var showtime = Assert.Single(result);
+        Assert.Equal(1, showtime.Id);
+    }
+
+    [Fact]
+    public async Task GetAllShowtimesAsync_WithNoMatchingResults_ReturnsEmptyList()
+    {
+        var showtimes = new List<Showtime>
+        {
+            new Showtime
+            {
+                Id = 1,
+                MovieId = 1,
+                AuditoriumId = 1,
+                StartTime = new DateTime(2026, 9, 22, 14, 0, 0),
+                BasePrice = 120,
+                Movie = new Movie(1, "Interstellar", "desc", "Sci-Fi", 169, 12),
+                Auditorium = new Auditorium { Id = 1, Name = "Auditorium 1" }
+            }
+        };
+
+        var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
+        showtimeRepositoryMock
+            .Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
+            .ReturnsAsync(showtimes);
+
+        var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
+        var auditoriumRepositoryMock = new Mock<ICinemaRepository<Auditorium>>();
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+
+        var showtimeService = new ShowtimeService(
+            showtimeRepositoryMock.Object,
+            movieRepositoryMock.Object,
+            auditoriumRepositoryMock.Object,
+            bookingRepositoryMock.Object);
+
+        var result = await showtimeService.GetAllShowtimesAsync(genre: "Horror");
+
+        Assert.Empty(result);
+    }
+
     [Fact]
     public async Task DeleteShowtimeAsync_WithNonExistentShowtime_ReturnsFalse()
     {

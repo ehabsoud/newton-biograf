@@ -10,6 +10,7 @@ import AdminMovies from "./pages/AdminMovies";
 import AdminAuditoriums from "./pages/AdminAuditoriums";
 import AdminShowtimes from "./pages/AdminShowtimes";
 import AdminPricing from "./pages/AdminPricing";
+import StaffShowtimesOverview from "./pages/StaffShowtimesOverview";
 import BookingPage from "./pages/BookingPage";
 import MoviesPage from "./pages/MoviesPage";
 import ProfilePage from "./pages/ProfilePage";
@@ -57,6 +58,14 @@ function App() {
             element={
               <ProtectedRoute requireRole={["Admin", "Staff"]}>
                 <AdminShowtimes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/showtimes-overview"
+            element={
+              <ProtectedRoute requireRole={["Admin", "Staff"]}>
+                <StaffShowtimesOverview />
               </ProtectedRoute>
             }
           />

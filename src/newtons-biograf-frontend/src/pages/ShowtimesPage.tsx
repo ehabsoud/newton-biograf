@@ -9,11 +9,28 @@ export default function ShowtimesPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
 
+    // Filter state - all optional, an empty value means "no restriction".
+    const [dateFilter, setDateFilter] = useState("");
+    const [auditoriumFilter, setAuditoriumFilter] = useState("");
+    const [genreInput, setGenreInput] = useState("");
+    const [genreFilter, setGenreFilter] = useState("");
+
+    useEffect(() => {
+        const timeout = setTimeout(() => setGenreFilter(genreInput), 300);
+        return () => clearTimeout(timeout);
+    }, [genreInput]);
+
     // Load the public showtime list when the page is first opened.
     useEffect(() => {
         async function loadShowtimes() {
+            setIsLoading(true);
+            setError("");
             try {
-                const data = await getShowtimes();
+                const data = await getShowtimes({
+                    date: dateFilter || undefined,
+                    auditoriumId: auditoriumFilter ? Number(auditoriumFilter) : undefined,
+                    genre: genreFilter || undefined,
+                });
                 setShowtimes(data);
             } catch (err) {
                 console.error(err);
@@ -24,21 +41,59 @@ export default function ShowtimesPage() {
         }
 
         loadShowtimes();
-    }, []);
-
-    if (isLoading) {
-        return <p>Loading showtimes...</p>;
-    }
-
-    if (error) {
-        return <p>{error}</p>;
-    }
+    }, [dateFilter, auditoriumFilter, genreFilter]);
 
     return (
         <div>
             <h1>Showtimes</h1>
 
-            {showtimes.length === 0 ? (
+            <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem" }}>
+                <label>
+                    Date:{" "}
+                    <input
+                        type="date"
+                        value={dateFilter}
+                        onChange={(e) => setDateFilter(e.target.value)}
+                    />
+                </label>
+
+                <label>
+                    Auditorium:{" "}
+                    <input
+                        type="number"
+                        min={1}
+                        value={auditoriumFilter}
+                        onChange={(e) => setAuditoriumFilter(e.target.value)}
+                        placeholder="Any"
+                    />
+                </label>
+
+                <label>
+                    Genre:{" "}
+                    <input
+                        type="text"
+                        value={genreInput}
+                        onChange={(e) => setGenreInput(e.target.value)}
+                        placeholder="Any"
+                    />
+                </label>
+
+                <button
+                    onClick={() => {
+                        setDateFilter("");
+                        setAuditoriumFilter("");
+                        setGenreInput("");
+                    }}
+                >
+                    Clear filters
+                </button>
+            </div>
+
+            {error ? (
+                <p>{error}</p>
+            ) : isLoading ? (
+                <p>Loading showtimes...</p>
+            ) : showtimes.length === 0 ? (
                 <p>No showtimes are currently available.</p>
             ) : (
                 <table border={1} cellPadding={8} style={{ borderCollapse: "collapse" }}>
@@ -58,9 +113,9 @@ export default function ShowtimesPage() {
                                 <tr key={showtime.id}>
                                     <td>{showtime.movieTitle}</td>
                                     <td>{showtime.auditoriumName}</td>
-                                    <td>{startTime.toLocaleDateString()}</td>
+                                    <td>{startTime.toLocaleDateString("sv-SE")}</td>
                                     <td>
-                                        {startTime.toLocaleTimeString([], {
+                                        {startTime.toLocaleTimeString("sv-SE", {
                                             hour: "2-digit",
                                             minute: "2-digit",
                                         })}
