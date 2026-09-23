@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/AdminDashboard";
 import AdminMovies from "./pages/AdminMovies";
+import AdminAuditoriums from "./pages/AdminAuditoriums";
 import AdminShowtimes from "./pages/AdminShowtimes";
 import AdminPricing from "./pages/AdminPricing";
 import BookingPage from "./pages/BookingPage";
@@ -41,6 +42,14 @@ function App() {
               <ProtectedRoute requireRole="Admin">
                 <AdminMovies />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/auditoriums"
+            element={
+             <ProtectedRoute requireRole="Admin">
+              <AdminAuditoriums />
+             </ProtectedRoute>
             }
           />
           <Route
