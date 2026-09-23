@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import AccountModal from "./AccountModal";
 
 function getInitials(name: string) {
     return name
@@ -14,6 +16,7 @@ export default function Navbar() {
     const { role, user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
     const isStaffOrAdmin = role === "Admin" || role === "Staff";
+    const [showAccountModal, setShowAccountModal] = useState(false);
 
     const handleLogout = () => {
         logout();
@@ -75,6 +78,11 @@ export default function Navbar() {
                                     </>
                                 )}
                                 <li>
+                                    <button className="dropdown-item" type="button" onClick={() => setShowAccountModal(true)}>
+                                        <i className="bi bi-gear me-2"></i>Manage account
+                                    </button>
+                                </li>
+                                <li>
                                     <button className="dropdown-item" type="button" onClick={handleLogout}>
                                         <i className="bi bi-box-arrow-right me-2"></i>Log out
                                     </button>
@@ -88,6 +96,8 @@ export default function Navbar() {
                     )}
                 </div>
             </div>
+
+            <AccountModal show={showAccountModal} onClose={() => setShowAccountModal(false)} />
         </nav>
     );
 }
