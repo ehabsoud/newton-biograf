@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Moq;
 using NewtonsBiograf.API.Controllers;
+using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.DTOs;
+using NewtonsBiograf.API.Models;
 using NewtonsBiograf.API.Services;
 using static NewtonsBiograf.Tests.TestHelpers;
 
@@ -13,9 +16,10 @@ public class AuthControllerTests
         var userManagerMock = CreateMockUserManager();
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
 
-        return new AuthController(authService);
+        return new AuthController(authService, userManagerMock.Object);
     }
 
     [Fact]

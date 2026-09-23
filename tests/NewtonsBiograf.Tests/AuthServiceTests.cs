@@ -1,5 +1,6 @@
 using Moq;
 using Microsoft.AspNetCore.Identity;
+using NewtonsBiograf.API.Data.Repositories;
 using NewtonsBiograf.API.DTOs;
 using NewtonsBiograf.API.Models;
 using NewtonsBiograf.API.Services;
@@ -21,7 +22,8 @@ public class AuthServiceTests
             .Setup(s => s.CheckPasswordSignInAsync(user, "CorrectPassword123!", false))
             .ReturnsAsync(SignInResult.Success);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new LoginDto { Email = user.Email, Password = "CorrectPassword123!" };
         var result = await authService.LoginAsync(dto);
         Assert.NotNull(result);
@@ -44,7 +46,8 @@ public class AuthServiceTests
             .Setup(s => s.CheckPasswordSignInAsync(user, "WrongPassword", false))
             .ReturnsAsync(SignInResult.Failed);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new LoginDto { Email = user.Email, Password = "WrongPassword" };
         var result = await authService.LoginAsync(dto);
         Assert.Null(result);
@@ -56,7 +59,8 @@ public class AuthServiceTests
         userManagerMock.Setup(u => u.FindByEmailAsync("doesnotexist@test.com")).ReturnsAsync((User?)null);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new LoginDto { Email = "doesnotexist@test.com", Password = "SomePassword123!" };
         var result = await authService.LoginAsync(dto);
         Assert.Null(result);
@@ -74,7 +78,8 @@ public class AuthServiceTests
             .ReturnsAsync(IdentityResult.Success);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new UserRegisterDto { FullName = "Ny Kund", Email = "nykund@test.com", Password = "ValidPassword123!" };
         var result = await authService.RegisterAsync(dto);
         Assert.True(result.Succeeded);
@@ -93,7 +98,8 @@ public class AuthServiceTests
             }));
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new UserRegisterDto { FullName = "Dubbel Konto", Email = "dubbel@test.com", Password = "ValidPassword123!" };
         var result = await authService.RegisterAsync(dto);
         Assert.False(result.Succeeded);
@@ -113,7 +119,8 @@ public class AuthServiceTests
             .ReturnsAsync(IdentityResult.Success);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new CreateStaffDto { FullName = "Ny Personal", Email = "nypersonal@test.com", Password = "ValidPassword123!" };
         var result = await authService.CreateStaffAsync(dto);
         Assert.True(result.Succeeded);
@@ -132,7 +139,8 @@ public class AuthServiceTests
             }));
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new CreateStaffDto { FullName = "Dubbel Personal", Email = "dubbelpersonal@test.com", Password = "ValidPassword123!" };
         var result = await authService.CreateStaffAsync(dto);
         Assert.False(result.Succeeded);
@@ -156,7 +164,8 @@ public class AuthServiceTests
             .ReturnsAsync(IdentityResult.Success);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new AssignRoleDto { Email = user.Email, Role = "Admin" };
         var result = await authService.AssignRoleAsync(dto);
         Assert.True(result.Succeeded);
@@ -175,7 +184,8 @@ public class AuthServiceTests
             .ReturnsAsync(IdentityResult.Success);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new AssignRoleDto { Email = user.Email, Role = "Staff" };
         var result = await authService.AssignRoleAsync(dto);
         Assert.True(result.Succeeded);
@@ -189,7 +199,8 @@ public class AuthServiceTests
         userManagerMock.Setup(u => u.FindByEmailAsync("finnsinte@test.com")).ReturnsAsync((User?)null);
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new AssignRoleDto { Email = "finnsinte@test.com", Role = "Admin" };
         var result = await authService.AssignRoleAsync(dto);
         Assert.False(result.Succeeded);
@@ -209,7 +220,8 @@ public class AuthServiceTests
             .ReturnsAsync(IdentityResult.Failed(new IdentityError { Description = "Could not remove roles." }));
         var signInManagerMock = CreateMockSignInManager(userManagerMock.Object);
         var tokenService = new JwtService(CreateTestConfig(), userManagerMock.Object);
-        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService);
+        var bookingRepositoryMock = new Mock<ICinemaRepository<Booking>>();
+        var authService = new AuthService(userManagerMock.Object, signInManagerMock.Object, tokenService, bookingRepositoryMock.Object);
         var dto = new AssignRoleDto { Email = user.Email, Role = "Admin" };
         var result = await authService.AssignRoleAsync(dto);
         Assert.False(result.Succeeded);
