@@ -17,7 +17,7 @@ interface AuthContextType {
 
 const EMAIL_CLAIM = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress";
 
-// Läser namn och e-post ur JWT:ns payload (claims sätts i JwtService på backend)
+// Reads name and email from the JWT payload (claims are set in JwtService on the backend)
 function getUserFromToken(token: string | null): AuthUser | null {
     if (!token) return null;
     try {

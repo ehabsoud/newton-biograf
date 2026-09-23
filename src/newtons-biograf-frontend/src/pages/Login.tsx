@@ -22,7 +22,7 @@ export default function Login() {
             login(data.token, data.role);
             navigate("/");
         } catch (err: any) {
-            setError(err.message || "Inloggningen misslyckades. Försök igen.");
+            setError(err.message || "Login failed. Please try again.");
         } finally {
             setLoading(false);
         }
@@ -36,8 +36,8 @@ export default function Login() {
                         <div className="nb-auth-icon mb-3">
                             <i className="bi bi-person"></i>
                         </div>
-                        <h1 className="h3 fw-bold mb-1">Välkommen tillbaka</h1>
-                        <p className="text-body-secondary small mb-0">Logga in för att boka biljetter</p>
+                        <h1 className="h3 fw-bold mb-1">Welcome back</h1>
+                        <p className="text-body-secondary small mb-0">Log in to book tickets</p>
                     </div>
 
                     <form onSubmit={handleSubmit}>
@@ -46,26 +46,26 @@ export default function Login() {
                                 id="email"
                                 type="email"
                                 className="form-control"
-                                placeholder="namn@exempel.se"
+                                placeholder="name@example.com"
                                 autoComplete="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
-                            <label htmlFor="email">E-post</label>
+                            <label htmlFor="email">Email</label>
                         </div>
                         <div className="form-floating mb-3">
                             <input
                                 id="password"
                                 type="password"
                                 className="form-control"
-                                placeholder="Lösenord"
+                                placeholder="Password"
                                 autoComplete="current-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                            <label htmlFor="password">Lösenord</label>
+                            <label htmlFor="password">Password</label>
                         </div>
 
                         {error && (
@@ -76,12 +76,12 @@ export default function Login() {
 
                         <button type="submit" className="btn btn-primary btn-lg w-100" disabled={loading}>
                             {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>}
-                            Logga in
+                            Log in
                         </button>
                     </form>
 
                     <p className="text-center text-body-secondary small mt-4 mb-0">
-                        Har du inget konto? <Link to="/register" className="fw-semibold">Registrera dig</Link>
+                        Don't have an account? <Link to="/register" className="fw-semibold">Sign up</Link>
                     </p>
                 </div>
             </div>

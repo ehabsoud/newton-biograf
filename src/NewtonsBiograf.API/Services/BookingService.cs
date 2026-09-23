@@ -192,6 +192,7 @@ public class BookingService
             return new SeatAvailabilityDto
             {
                 Id = seat.Id,
+                RowNumber = seat.RowNumber,
                 SeatNumber = seat.SeatNumber,
                 SeatType = seat.SeatType,
                 IsAvailable = !bookedSeatIds.Contains(seat.Id),

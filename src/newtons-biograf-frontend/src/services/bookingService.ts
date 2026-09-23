@@ -86,6 +86,7 @@ export async function cancelBooking(
 
 export interface Seat {
     id: number;
+    rowNumber: number;
     seatNumber: string;
     seatType: string;
     isAvailable: boolean;

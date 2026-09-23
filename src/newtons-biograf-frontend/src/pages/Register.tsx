@@ -20,7 +20,7 @@ export default function Register() {
             await registerUser({ fullName, email, password });
             navigate("/login");
         } catch (err: any) {
-            setError(err.message || "Registreringen misslyckades. Försök igen.");
+            setError(err.message || "Registration failed. Please try again.");
         } finally {
             setLoading(false);
         }
@@ -34,8 +34,8 @@ export default function Register() {
                         <div className="nb-auth-icon mb-3">
                             <i className="bi bi-person-plus"></i>
                         </div>
-                        <h1 className="h3 fw-bold mb-1">Skapa konto</h1>
-                        <p className="text-body-secondary small mb-0">Bli medlem och boka din nästa filmupplevelse</p>
+                        <h1 className="h3 fw-bold mb-1">Create account</h1>
+                        <p className="text-body-secondary small mb-0">Join us and book your next movie experience</p>
                     </div>
 
                     <form onSubmit={handleSubmit}>
@@ -44,42 +44,42 @@ export default function Register() {
                                 id="fullName"
                                 type="text"
                                 className="form-control"
-                                placeholder="Namn"
+                                placeholder="Name"
                                 autoComplete="name"
                                 value={fullName}
                                 onChange={(e) => setFullName(e.target.value)}
                                 required
                             />
-                            <label htmlFor="fullName">Namn</label>
+                            <label htmlFor="fullName">Name</label>
                         </div>
                         <div className="form-floating mb-3">
                             <input
                                 id="email"
                                 type="email"
                                 className="form-control"
-                                placeholder="namn@exempel.se"
+                                placeholder="name@example.com"
                                 autoComplete="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
-                            <label htmlFor="email">E-post</label>
+                            <label htmlFor="email">Email</label>
                         </div>
                         <div className="form-floating mb-1">
                             <input
                                 id="password"
                                 type="password"
                                 className="form-control"
-                                placeholder="Lösenord"
+                                placeholder="Password"
                                 autoComplete="new-password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 minLength={6}
                                 required
                             />
-                            <label htmlFor="password">Lösenord</label>
+                            <label htmlFor="password">Password</label>
                         </div>
-                        <div className="form-text mb-3">Minst 6 tecken.</div>
+                        <div className="form-text mb-3">At least 6 characters.</div>
 
                         {error && (
                             <div className="alert alert-danger py-2 small" role="alert">
@@ -89,12 +89,12 @@ export default function Register() {
 
                         <button type="submit" className="btn btn-primary btn-lg w-100" disabled={loading}>
                             {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>}
-                            Skapa konto
+                            Create account
                         </button>
                     </form>
 
                     <p className="text-center text-body-secondary small mt-4 mb-0">
-                        Har du redan ett konto? <Link to="/login" className="fw-semibold">Logga in</Link>
+                        Already have an account? <Link to="/login" className="fw-semibold">Log in</Link>
                     </p>
                 </div>
             </div>

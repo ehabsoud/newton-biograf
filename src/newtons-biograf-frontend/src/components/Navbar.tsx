@@ -34,22 +34,22 @@ export default function Navbar() {
                     data-bs-target="#mainNavbar"
                     aria-controls="mainNavbar"
                     aria-expanded="false"
-                    aria-label="Visa meny"
+                    aria-label="Toggle navigation"
                 >
                     <span className="navbar-toggler-icon"></span>
                 </button>
 
                 <div className="collapse navbar-collapse" id="mainNavbar">
                     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li className="nav-item"><NavLink className="nav-link" to="/" end>Hem</NavLink></li>
-                        <li className="nav-item"><NavLink className="nav-link" to="/movies">Filmer</NavLink></li>
-                        <li className="nav-item"><NavLink className="nav-link" to="/showtimes">Visningar</NavLink></li>
-                        <li className="nav-item"><NavLink className="nav-link" to="/profile">Mina bokningar</NavLink></li>
+                        <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
+                        <li className="nav-item"><NavLink className="nav-link" to="/movies">Movies</NavLink></li>
+                        <li className="nav-item"><NavLink className="nav-link" to="/showtimes">Showtimes</NavLink></li>
+                        <li className="nav-item"><NavLink className="nav-link" to="/profile">My bookings</NavLink></li>
                         {isStaffOrAdmin && (
-                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes">Hantera visningar</NavLink></li>
+                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes">Manage showtimes</NavLink></li>
                         )}
                         {isStaffOrAdmin && (
-                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes-overview">Visningsöversikt</NavLink></li>
+                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes-overview">Showtimes overview</NavLink></li>
                         )}
                     </ul>
 
@@ -60,7 +60,7 @@ export default function Navbar() {
                                 type="button"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false"
-                                aria-label="Kontomeny"
+                                aria-label="Account menu"
                             >
                                 {user?.fullName ? getInitials(user.fullName) : <i className="bi bi-person-fill"></i>}
                             </button>
@@ -76,14 +76,14 @@ export default function Navbar() {
                                 )}
                                 <li>
                                     <button className="dropdown-item" type="button" onClick={handleLogout}>
-                                        <i className="bi bi-box-arrow-right me-2"></i>Logga ut
+                                        <i className="bi bi-box-arrow-right me-2"></i>Log out
                                     </button>
                                 </li>
                             </ul>
                         </div>
                     ) : (
                         <Link className="btn btn-primary px-4" to="/login">
-                            <i className="bi bi-person me-2"></i>Logga in
+                            <i className="bi bi-person me-2"></i>Log in
                         </Link>
                     )}
                 </div>

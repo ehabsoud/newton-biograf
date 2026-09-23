@@ -49,8 +49,8 @@ describe("MoviesPage", () => {
 
         expect(inception).not.toBeNull();
         expect(within(inception!).getByText("Sci-Fi")).toBeInTheDocument();
-        expect(within(inception!).getByText("148 minutes")).toBeInTheDocument();
-        expect(within(inception!).getByText("15")).toBeInTheDocument();
+        expect(within(inception!).getByText("148 min")).toBeInTheDocument();
+        expect(within(inception!).getByText("15+")).toBeInTheDocument();
         expect(
             within(inception!).getByText("A thief enters people's dreams.")
         ).toBeInTheDocument();
@@ -60,8 +60,8 @@ describe("MoviesPage", () => {
 
         expect(lionKing).not.toBeNull();
         expect(within(lionKing!).getByText("Animation")).toBeInTheDocument();
-        expect(within(lionKing!).getByText("88 minutes")).toBeInTheDocument();
-        expect(within(lionKing!).getByText("7")).toBeInTheDocument();
+        expect(within(lionKing!).getByText("88 min")).toBeInTheDocument();
+        expect(within(lionKing!).getByText("7+")).toBeInTheDocument();
         expect(
             within(lionKing!).getByText("A young lion must reclaim his kingdom.")
         ).toBeInTheDocument();
