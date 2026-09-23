@@ -2,11 +2,11 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
-import Home from "./pages/HomePage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Admin from "./pages/AdminDashboard";
 import AdminMovies from "./pages/AdminMovies";
+import AdminAuditoriums from "./pages/AdminAuditoriums";
 import AdminShowtimes from "./pages/AdminShowtimes";
 import AdminPricing from "./pages/AdminPricing";
 import StaffShowtimesOverview from "./pages/StaffShowtimesOverview";
@@ -22,10 +22,9 @@ function App() {
       <AuthProvider>
         <Navbar />
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<MoviesPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/movies" element={<MoviesPage />} />
           <Route path="/showtimes" element={<ShowtimesPage />} />
 
           <Route
@@ -42,6 +41,14 @@ function App() {
               <ProtectedRoute requireRole="Admin">
                 <AdminMovies />
               </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/auditoriums"
+            element={
+             <ProtectedRoute requireRole="Admin">
+              <AdminAuditoriums />
+             </ProtectedRoute>
             }
           />
           <Route
