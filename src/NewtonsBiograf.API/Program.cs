@@ -136,3 +136,6 @@ if (!EF.IsDesignTime)
 app.MapControllers();
 
 app.Run();
+
+// Exposes the top-level Program class so WebApplicationFactory<Program> can host the API in integration tests.
+public partial class Program { }
