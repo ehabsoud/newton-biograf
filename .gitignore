@@ -469,5 +469,3 @@ appsettings.Development.json
 *.db
 *.db-shm
 *.db-wal
-cinema.db
-*.db
