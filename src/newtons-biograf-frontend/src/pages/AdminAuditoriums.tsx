@@ -8,7 +8,7 @@ import {
   deleteAuditorium,
   Auditorium,
   AuditoriumInput,
-  Seat,
+  SeatInput,
 } from "../services/auditoriumService";
 
 const emptyForm: AuditoriumInput = {
@@ -17,10 +17,10 @@ const emptyForm: AuditoriumInput = {
   seats: [],
 };
 
-const emptySeat: Seat = {
+const emptySeat: SeatInput = {
   rowNumber: 1,
   seatNumber: "",
-  seatType: "Standard",
+  type: "Standard",
 };
 
 export default function AdminAuditoriums() {
@@ -31,7 +31,7 @@ export default function AdminAuditoriums() {
   // editingId is null while adding a new auditorium, or the auditorium's id while editing one.
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<AuditoriumInput>(emptyForm);
-  const [seatDraft, setSeatDraft] = useState<Seat>(emptySeat);
+  const [seatDraft, setSeatDraft] = useState<SeatInput>(emptySeat);
   const [formError, setFormError] = useState("");
   const [formSuccess, setFormSuccess] = useState("");
 
@@ -208,9 +208,9 @@ export default function AdminAuditoriums() {
                   </td>
                   <td>
                     <select
-                       value={seatDraft.seatType}
+                       value={seatDraft.type}
                       onChange={(e) =>
-                        setSeatDraft({ ...seatDraft, seatType: e.target.value })
+                        setSeatDraft({ ...seatDraft, type: e.target.value })
                       }
                     >
                       <option value="Standard">Standard</option>
