@@ -98,3 +98,24 @@ export async function deleteShowtime(
     throw new Error(await parseErrorMessage(response));
   }
 }
+
+// ---- Update showtime (admin and staff) ----
+export async function updateShowtime(
+    id: number,
+    data: ShowtimeInput,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<Showtime> {
+  const response = await apiFetch(
+      `/Showtimes/${id}`,
+      { method: "PUT", body: JSON.stringify(data) },
+      token,
+      onSessionExpired
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response));
+  }
+
+  return response.json();
+}

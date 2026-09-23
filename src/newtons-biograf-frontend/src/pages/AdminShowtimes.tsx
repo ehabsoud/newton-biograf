@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getMovies, Movie } from "../services/movieService";
 import { getAuditoriums, Auditorium } from "../services/auditoriumService";
-import { getShowtimes, createShowtime, deleteShowtime, Showtime } from "../services/showtimeService";
+import { getShowtimes, createShowtime, updateShowtime, deleteShowtime, Showtime } from "../services/showtimeService";
 
 const DEFAULT_PRICE = 120;
 
@@ -43,6 +43,9 @@ export default function AdminShowtimes() {
   const [formError, setFormError] = useState("");
   const [formSuccess, setFormSuccess] = useState("");
 
+  // When set, the form is in "edit" mode for this showtime's id instead of "create" mode.
+  const [editingId, setEditingId] = useState<number | null>(null);
+  
   const loadShowtimes = async () => {
     try {
       setShowtimes(await getShowtimes());
@@ -67,28 +70,57 @@ export default function AdminShowtimes() {
     loadData();
   }, []);
 
+  // Populates the form with an existing showtime's data and switches to edit mode.
+  const handleEditClick = (showtime: Showtime) => {
+    setFormError("");
+    setFormSuccess("");
+    setEditingId(showtime.id);
+    setForm({
+      movieId: String(showtime.movieId),
+      auditoriumId: String(showtime.auditoriumId),
+      date: showtime.startTime.slice(0, 10),
+      time: showtime.startTime.slice(11, 16),
+      basePrice: showtime.basePrice,
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+    setFormError("");
+    setFormSuccess("");
+  };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
     setFormSuccess("");
 
+    const payload = {
+      movieId: Number(form.movieId),
+      auditoriumId: Number(form.auditoriumId),
+      // Sent without a time zone so the backend stores exactly what was picked.
+      startTime: `${form.date}T${form.time}:00`,
+      basePrice: form.basePrice,
+    };
+
     try {
-      await createShowtime(
-        {
-          movieId: Number(form.movieId),
-          auditoriumId: Number(form.auditoriumId),
-          // Sent without a time zone so the backend stores exactly what was picked.
-          startTime: `${form.date}T${form.time}:00`,
-          basePrice: form.basePrice,
-        },
-        token,
-        handleSessionExpired
-      );
-      setFormSuccess("Showtime added successfully!");
+      if (editingId !== null) {
+        await updateShowtime(editingId, payload, token, handleSessionExpired);
+        setFormSuccess("Showtime updated successfully!");
+        setEditingId(null);
+      } else {
+        await createShowtime(payload, token, handleSessionExpired);
+        setFormSuccess("Showtime added successfully!");
+      }
       setForm(emptyForm);
       loadShowtimes();
     } catch (err: any) {
-      setFormError(err.message || "Failed to save showtime. Please try again.");
+      setFormError(
+          err.message ||
+          (editingId !== null
+              ? "Failed to update showtime. Please try again."
+              : "Failed to save showtime. Please try again.")
+      );
     }
   };
 
@@ -106,6 +138,9 @@ export default function AdminShowtimes() {
       setShowtimes((current) =>
         current.filter((showtime) => showtime.id !== showtimeId)
       );
+      if (editingId === showtimeId) {
+        handleCancelEdit();
+      }
     } catch (err: any) {
       setListError(err.message || "Failed to delete showtime.");
     }
@@ -124,7 +159,7 @@ export default function AdminShowtimes() {
       )}
 
       <section>
-        <h2>Add new showtime</h2>
+        <h2>{editingId !== null ? "Edit showtime" : "Add new showtime"}</h2>
         <form onSubmit={handleSubmit}>
           <div>
             <label htmlFor="movieId">Movie:</label>
@@ -200,7 +235,12 @@ export default function AdminShowtimes() {
           {formError && <p style={{ color: "red" }}>{formError}</p>}
           {formSuccess && <p style={{ color: "green" }}>{formSuccess}</p>}
 
-          <button type="submit">Add showtime</button>
+          <button type="submit">{editingId !== null ? "Save changes" : "Add showtime"}</button>
+          {editingId !== null && (
+              <button type="button" onClick={handleCancelEdit}>
+                Cancel
+              </button>
+          )}
         </form>
       </section>
 
@@ -227,9 +267,12 @@ export default function AdminShowtimes() {
                 <td>{showtime.startTime.slice(11, 16)}</td>
                 <td>{showtime.basePrice} SEK</td>
                 <td>
+                  <button type="button" onClick={() => handleEditClick(showtime)}>
+                    Edit
+                  </button>
                   <button
-                    type="button"
-                    onClick={() => handleDelete(showtime.id)}
+                      type="button"
+                      onClick={() => handleDelete(showtime.id)}
                   >
                     Delete
                   </button>
