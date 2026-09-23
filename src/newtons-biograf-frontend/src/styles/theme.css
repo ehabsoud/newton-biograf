@@ -348,3 +348,69 @@
     border-radius: 5px 5px 2px 2px;
     box-shadow: none;
 }
+
+/* ---- My bookings ---- */
+.nb-date-tile {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    color: #93c5fd;
+    background-color: rgba(var(--nb-blue-rgb), 0.12);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.3);
+    line-height: 1.1;
+}
+
+.nb-date-month {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.nb-date-day {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.nb-booking-past {
+    opacity: 0.65;
+}
+
+
+/* ---- Booking details (ticket) ---- */
+.nb-ticket {
+    overflow: hidden;
+}
+
+/* Dashed "tear line" with half-circle cut-outs on each side, like a cinema ticket. */
+.nb-ticket-divider {
+    position: relative;
+    height: 0;
+    margin: 0 1.5rem;
+    border-top: 2px dashed var(--bs-border-color);
+}
+
+.nb-ticket-divider::before,
+.nb-ticket-divider::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--bs-body-bg);
+}
+
+.nb-ticket-divider::before {
+    left: calc(-1.5rem - 12px);
+}
+
+.nb-ticket-divider::after {
+    right: calc(-1.5rem - 12px);
+}

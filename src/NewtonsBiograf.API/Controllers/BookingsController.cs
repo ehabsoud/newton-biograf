@@ -45,6 +45,7 @@ public class BookingsController : ControllerBase
             Seats = booking.BookingSeats.Select(bs => new BookingSeatDto
             {
                 SeatId = bs.SeatId,
+                RowNumber = bs.Seat.RowNumber,
                 SeatNumber = bs.Seat.SeatNumber,
                 SeatType = bs.Seat.SeatType,
                 Price = bs.Price
