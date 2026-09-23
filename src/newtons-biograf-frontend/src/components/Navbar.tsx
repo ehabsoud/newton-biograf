@@ -41,8 +41,9 @@ export default function Navbar() {
 
                 <div className="collapse navbar-collapse" id="mainNavbar">
                     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                        <li className="nav-item"><NavLink className="nav-link" to="/" end>Home</NavLink></li>
-                        <li className="nav-item"><NavLink className="nav-link" to="/movies">Movies</NavLink></li>
+                        <li className="nav-item">
+                            <NavLink className="nav-link" to="/" end>Movies</NavLink>
+                        </li>
                         <li className="nav-item"><NavLink className="nav-link" to="/showtimes">Showtimes</NavLink></li>
                         <li className="nav-item"><NavLink className="nav-link" to="/profile">My bookings</NavLink></li>
                         {isStaffOrAdmin && (

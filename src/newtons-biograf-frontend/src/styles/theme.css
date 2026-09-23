@@ -348,3 +348,39 @@
     border-radius: 5px 5px 2px 2px;
     box-shadow: none;
 }
+
+/* ---- Movies page ---- */
+.nb-movie-search {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--nb-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.nb-movie-search:focus-within {
+    border-color: var(--nb-blue);
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.15);
+}
+
+.nb-movie-search .input-group-text {
+    color: #93c5fd;
+    background-color: var(--nb-surface);
+    border: 0;
+}
+
+.nb-movie-search .form-control {
+    color: var(--bs-body-color);
+    background-color: var(--nb-surface);
+    border: 0;
+    box-shadow: none;
+}
+
+.nb-movie-search .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.nb-movie-search .form-control:focus {
+    background-color: var(--nb-surface);
+    box-shadow: none;
+}

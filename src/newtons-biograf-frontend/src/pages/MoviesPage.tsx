@@ -26,6 +26,7 @@ export default function MoviesPage() {
     // Selected filter values, sent to the backend.
     const [selectedGenre, setSelectedGenre] = useState("");
     const [selectedAgeRating, setSelectedAgeRating] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
 
     // Reloads the movie list from the backend whenever the selected filters change.
     useEffect(() => {
@@ -55,6 +56,19 @@ export default function MoviesPage() {
 
         loadMovies();
     }, [selectedGenre, selectedAgeRating]);
+
+    const filteredMovies = movies.filter((movie) => {
+        const search = searchTerm.trim().toLowerCase();
+
+        if (!search) {
+            return true;
+        }
+
+        return (
+            movie.title.toLowerCase().includes(search) ||
+            movie.genre.toLowerCase().includes(search)
+        );
+    });
 
     // Movie the customer is picking a showtime for (null = modal closed).
     const [bookingMovie, setBookingMovie] = useState<Movie | null>(null);
@@ -86,15 +100,15 @@ export default function MoviesPage() {
 
     return (
         <div className="container py-4">
-            <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div className="mb-4">
                 <div>
                     <h1 className="h3 fw-bold mb-1">Movies</h1>
                     <p className="text-body-secondary mb-0">Find a movie and book your seats</p>
                 </div>
 
-                <div className="d-flex flex-wrap gap-2">
+                <div className="d-flex flex-wrap gap-2 mt-3">
                     <select
-                        className="form-select"
+                        className="form-select w-auto"
                         aria-label="Genre"
                         value={selectedGenre}
                         onChange={(e) => setSelectedGenre(e.target.value)}
@@ -108,7 +122,7 @@ export default function MoviesPage() {
                     </select>
 
                     <select
-                        className="form-select"
+                        className="form-select w-auto"
                         aria-label="Age rating"
                         value={selectedAgeRating}
                         onChange={(e) => setSelectedAgeRating(e.target.value)}
@@ -121,35 +135,52 @@ export default function MoviesPage() {
                         ))}
                     </select>
                 </div>
+                <div className="mt-3 mb-4">
+                    <div className="input-group input-group-lg nb-movie-search">
+                        <span className="input-group-text">
+                            <i className="bi bi-search"></i>
+                        </span>
+                        <input
+                            type="search"
+                            className="form-control"
+                            placeholder="Search movies or genres"
+                            aria-label="Search movies or genres"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
             </div>
 
             {/* Keep loading and error states separate from the movie list. */}
-            {isLoading ? (
-                <div className="d-flex align-items-center gap-2 text-body-secondary py-5 justify-content-center">
-                    <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    <span>Loading movies...</span>
-                </div>
-            ) : error ? (
-                <div className="alert alert-danger py-2" role="alert">
-                    <i className="bi bi-exclamation-circle me-2"></i>{error}
-                </div>
-            ) : movies.length === 0 ? (
-                <p className="text-body-secondary text-center py-5">No movies match the selected filters.</p>
-            ) : (
-                <div className="d-flex flex-column gap-3">
-                    {movies.map((movie) => (
-                        <MovieCard
-                            key={movie.id}
-                            movie={movie}
-                            actions={
-                                <button type="button" className="btn btn-primary btn-sm" onClick={() => openBooking(movie)}>
-                                    <i className="bi bi-ticket-perforated me-1"></i>Book tickets
-                                </button>
-                            }
-                        />
-                    ))}
-                </div>
-            )}
+            {
+                isLoading ? (
+                    <div className="d-flex align-items-center gap-2 text-body-secondary py-5 justify-content-center">
+                        <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        <span>Loading movies...</span>
+                    </div>
+                ) : error ? (
+                    <div className="alert alert-danger py-2" role="alert">
+                        <i className="bi bi-exclamation-circle me-2"></i>{error}
+                    </div>
+                ) : filteredMovies.length === 0 ? (
+                    <p className="text-body-secondary text-center py-5">No movies match the selected filters.</p>
+                ) : (
+                    <div className="d-flex flex-column gap-3">
+                        {filteredMovies.map((movie) => (
+                            <MovieCard
+                                key={movie.id}
+                                movie={movie}
+                                actions={
+                                    <button type="button" className="btn btn-primary btn-sm" onClick={() => openBooking(movie)}>
+                                        <i className="bi bi-ticket-perforated me-1"></i>Book tickets
+                                    </button>
+                                }
+                            />
+                        ))}
+                    </div>
+                )
+            }
 
             <Modal
                 show={bookingMovie !== null}
@@ -187,6 +218,6 @@ export default function MoviesPage() {
                     </div>
                 )}
             </Modal>
-        </div>
+        </div >
     );
 }
