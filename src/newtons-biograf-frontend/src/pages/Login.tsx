@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { loginUser } from "../services/authService";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import bgImage from "../images/002.jpg";
 
@@ -8,155 +8,83 @@ export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
+        setLoading(true);
 
         try {
             const data = await loginUser({ email, password });
             login(data.token, data.role);
             navigate("/");
         } catch (err: any) {
-            setError(err.message || "Login failed. Please try again.");
+            setError(err.message || "Inloggningen misslyckades. Försök igen.");
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <div style={styles.page}>
-            <div style={styles.overlay}></div>
-            <div style={styles.card}>
-                <h1 style={styles.title}>Welcome</h1>
-                <p style={styles.subtitle}>Please login to continue</p>
+        <div className="nb-auth-page" style={{ backgroundImage: `url(${bgImage})` }}>
+            <div className="card nb-auth-card shadow-lg">
+                <div className="card-body p-4 p-sm-5">
+                    <div className="text-center mb-4">
+                        <div className="nb-auth-icon mb-3">
+                            <i className="bi bi-person"></i>
+                        </div>
+                        <h1 className="h3 fw-bold mb-1">Välkommen tillbaka</h1>
+                        <p className="text-body-secondary small mb-0">Logga in för att boka biljetter</p>
+                    </div>
 
-                <form onSubmit={handleSubmit} style={styles.form}>
-                    <div style={styles.field}>
-                        <label htmlFor="email" style={styles.label}>Email:</label>
-                        <input
-                            id="email"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            style={styles.input}
-                            onFocus={(e) => {
-                                e.target.style.borderColor = "#E3B341";
-                                e.target.style.boxShadow = "0 0 0 3px rgba(227, 179, 65, 0.15)";
-                            }}
-                            onBlur={(e) => {
-                                e.target.style.borderColor = "#e0e0e0";
-                                e.target.style.boxShadow = "none";
-                            }}
-                        />
-                    </div>
-                    <div style={styles.field}>
-                        <label htmlFor="password" style={styles.label}>Password:</label>
-                        <input
-                            type="password"
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            style={styles.input}
-                        />
-                    </div>
-                    {error && <p style={{ color: "red" }}>{error}</p>}
-                    <button type="submit" style={styles.button}>Sign in</button>
-                </form>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-floating mb-3">
+                            <input
+                                id="email"
+                                type="email"
+                                className="form-control"
+                                placeholder="namn@exempel.se"
+                                autoComplete="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                            <label htmlFor="email">E-post</label>
+                        </div>
+                        <div className="form-floating mb-3">
+                            <input
+                                id="password"
+                                type="password"
+                                className="form-control"
+                                placeholder="Lösenord"
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                            <label htmlFor="password">Lösenord</label>
+                        </div>
+
+                        {error && (
+                            <div className="alert alert-danger py-2 small" role="alert">
+                                <i className="bi bi-exclamation-circle me-2"></i>{error}
+                            </div>
+                        )}
+
+                        <button type="submit" className="btn btn-primary btn-lg w-100" disabled={loading}>
+                            {loading && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>}
+                            Logga in
+                        </button>
+                    </form>
+
+                    <p className="text-center text-body-secondary small mt-4 mb-0">
+                        Har du inget konto? <Link to="/register" className="fw-semibold">Registrera dig</Link>
+                    </p>
+                </div>
             </div>
         </div>
     );
 }
-
-const styles: { [key: string]: React.CSSProperties } = {
-    page: {
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundImage: `url(${bgImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        fontFamily: "'Segoe UI', sans-serif",
-        overflow: "hidden",
-    },
-    overlay: {
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100vw",
-        height: "100vh",
-        backgroundColor: "rgba(0,0,0,0.55)",
-    },
-    card: {
-        position: "relative",
-        zIndex: 1,
-        backgroundColor: "#FFFFFF",
-        borderRadius: "12px",
-        padding: "2.5rem 2rem",
-        width: "100%",
-        maxWidth: "380px",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
-        margin: "1rem",
-    },
-    title: {
-        fontSize: "1.8rem",
-        fontWeight: 700,
-        color: "#111",
-        textAlign: "center",
-        margin: 0,
-    },
-    subtitle: {
-        fontSize: "0.85rem",
-        color: "#666",
-        textAlign: "center",
-        marginTop: "0.4rem",
-        marginBottom: "1.8rem",
-    },
-    form: {
-        display: "flex",
-        flexDirection: "column",
-        gap: "1rem",
-    },
-    field: {
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.35rem",
-    },
-    label: {
-        fontSize: "0.8rem",
-        fontWeight: 600,
-        color: "#333",
-    },
-    input: {
-        padding: "0.75rem 1rem",
-        borderRadius: "8px",
-        border: "1.5px solid #e0e0e0",
-        fontSize: "0.95rem",
-        outline: "none",
-        backgroundColor: "#FAFAFA",
-        transition: "border-color 0.2s, box-shadow 0.2s",
-    },
-    error: {
-        color: "#D64545",
-        fontSize: "0.85rem",
-        margin: 0,
-    },
-    button: {
-        marginTop: "0.5rem",
-        padding: "0.75rem",
-        borderRadius: "6px",
-        border: "none",
-        backgroundColor: "#E3B341",
-        color: "#111",
-        fontWeight: 700,
-        fontSize: "1rem",
-        cursor: "pointer",
-    },
-};

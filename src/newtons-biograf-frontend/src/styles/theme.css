@@ -1,0 +1,142 @@
+/* Mörkt tema med blå accenter, ovanpå Bootstraps dark mode (data-bs-theme="dark") */
+[data-bs-theme="dark"] {
+    --nb-blue: #3b82f6;
+    --nb-blue-hover: #2563eb;
+    --nb-blue-rgb: 59, 130, 246;
+    --nb-surface: #111827;
+
+    --bs-body-bg: #0b0f19;
+    --bs-body-color: #e5e7eb;
+    --bs-primary: var(--nb-blue);
+    --bs-primary-rgb: var(--nb-blue-rgb);
+    --bs-link-color: #60a5fa;
+    --bs-link-color-rgb: 96, 165, 250;
+    --bs-link-hover-color: #93c5fd;
+    --bs-link-hover-color-rgb: 147, 197, 253;
+    --bs-border-color: #1f2937;
+}
+
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-bg: var(--nb-blue);
+    --bs-btn-border-color: var(--nb-blue);
+    --bs-btn-hover-bg: var(--nb-blue-hover);
+    --bs-btn-hover-border-color: var(--nb-blue-hover);
+    --bs-btn-active-bg: var(--nb-blue-hover);
+    --bs-btn-active-border-color: var(--nb-blue-hover);
+    --bs-btn-focus-shadow-rgb: var(--nb-blue-rgb);
+}
+
+/* ---- Navbar ---- */
+.nb-navbar {
+    background-color: var(--nb-surface);
+    border-bottom: 1px solid rgba(var(--nb-blue-rgb), 0.25);
+}
+
+.nb-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.nb-navbar .navbar-brand i {
+    color: var(--nb-blue);
+}
+
+.nb-navbar .nav-link {
+    --bs-nav-link-color: #cbd5e1;
+    --bs-nav-link-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    position: relative;
+}
+
+.nb-navbar .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: var(--bs-navbar-nav-link-padding-x);
+    right: var(--bs-navbar-nav-link-padding-x);
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--nb-blue);
+}
+
+.nb-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 2px solid rgba(var(--nb-blue-rgb), 0.6);
+    background: linear-gradient(135deg, var(--nb-blue), #1e3a8a);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.nb-avatar:hover,
+.nb-avatar:focus-visible,
+.nb-avatar.show {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.35);
+}
+
+.nb-avatar::after {
+    display: none; /* dölj Bootstraps dropdown-pil */
+}
+
+/* ---- Login / registrering ---- */
+.nb-auth-page {
+    position: relative;
+    min-height: calc(100vh - 57px); /* minus navbarens höjd */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-size: cover;
+    background-position: center;
+}
+
+.nb-auth-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.75), rgba(11, 15, 25, 0.92));
+}
+
+.nb-auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background-color: rgba(17, 24, 39, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.25);
+    border-radius: 1rem;
+}
+
+.nb-auth-icon {
+    width: 56px;
+    height: 56px;
+    margin-inline: auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--nb-blue), #1e3a8a);
+}
+
+.nb-auth-card .form-control {
+    background-color: #0b0f19;
+}
+
+.nb-auth-card .form-control:focus {
+    border-color: var(--nb-blue);
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.25);
+}
+
+.nb-auth-card .form-floating > label::after {
+    background-color: transparent !important; /* undvik ljus ruta bakom flytande label */
+}
