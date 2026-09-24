@@ -247,6 +247,7 @@ public class BookingService
                 seats.Add(new BookingSeatDto
                 {
                     SeatId = seat.Id,
+                    RowNumber = seat.RowNumber,
                     SeatNumber = seat.SeatNumber,
                     SeatType = seat.SeatType,
                     Price = bookingSeat.Price

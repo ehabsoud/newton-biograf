@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import ShowtimesPage from "./ShowtimesPage";
 import { getShowtimes } from "../services/showtimeService";
 
@@ -8,6 +9,14 @@ vi.mock("../services/showtimeService", () => ({
 }));
 
 const mockedGetShowtimes = vi.mocked(getShowtimes);
+
+// The page links to the booking page, so it needs a router around it.
+const renderPage = () =>
+    render(
+        <MemoryRouter>
+            <ShowtimesPage/>
+        </MemoryRouter>
+    );
 
 describe("ShowtimesPage", () => {
     beforeEach(() => {
@@ -18,7 +27,7 @@ describe("ShowtimesPage", () => {
         mockedGetShowtimes.mockReturnValue(new Promise(() => {
         }));
 
-        render(<ShowtimesPage/>);
+        renderPage();
 
         expect(screen.getByText("Loading showtimes...")).toBeInTheDocument();
     });
@@ -35,18 +44,18 @@ describe("ShowtimesPage", () => {
                 auditoriumName: "Auditorium 1",
             },
         ]);
-        render(<ShowtimesPage/>);
+        renderPage();
 
         expect(await screen.findByText("Inception")).toBeInTheDocument();
         expect(screen.getByText("Auditorium 1")).toBeInTheDocument();
-        expect(screen.getByText("2026-09-25")).toBeInTheDocument();
+        expect(screen.getByText("Friday 25 September")).toBeInTheDocument();
         expect(screen.getByText("18:30")).toBeInTheDocument();
     });
 
     it("shows an empty state when no showtimes are available", async () => {
         mockedGetShowtimes.mockResolvedValue([]);
 
-        render(<ShowtimesPage/>);
+        renderPage();
 
         expect(
             await screen.findByText("No showtimes are currently available.")
@@ -56,7 +65,7 @@ describe("ShowtimesPage", () => {
     it("shows an error message when showtimes cannot be loaded", async () => {
         mockedGetShowtimes.mockRejectedValue(new Error("Failed to load"));
 
-        render(<ShowtimesPage/>);
+        renderPage();
 
         expect(
             await screen.findByText("Could not load showtimes.")
@@ -75,7 +84,7 @@ describe("ShowtimesPage", () => {
             },
         ]);
 
-        render(<ShowtimesPage/>);
+        renderPage();
 
         expect(await screen.findByText("Inception")).toBeInTheDocument();
 
@@ -109,7 +118,7 @@ describe("ShowtimesPage", () => {
     it("sends the correct filter values to getShowtimes when date and genre are set", async () => {
         mockedGetShowtimes.mockResolvedValue([]);
 
-        render(<ShowtimesPage/>);
+        renderPage();
 
         // Wait for the initial (unfiltered) load to finish first.
         await screen.findByText("No showtimes are currently available.");

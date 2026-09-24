@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AccountModal from "./AccountModal";
 
@@ -15,6 +15,14 @@ function getInitials(name: string) {
 export default function Navbar() {
     const { role, user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // Close the mobile menu after every navigation. location.key changes even when
+    // the same link is clicked again, so the menu closes in that case too.
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.key]);
     const isStaffOrAdmin = role === "Admin" || role === "Staff";
     const [showAccountModal, setShowAccountModal] = useState(false);
 
@@ -33,16 +41,15 @@ export default function Navbar() {
                 <button
                     className="navbar-toggler"
                     type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavbar"
+                    onClick={() => setMenuOpen((open) => !open)}
                     aria-controls="mainNavbar"
-                    aria-expanded="false"
+                    aria-expanded={menuOpen}
                     aria-label="Toggle navigation"
                 >
                     <span className="navbar-toggler-icon"></span>
                 </button>
 
-                <div className="collapse navbar-collapse" id="mainNavbar">
+                <div className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`} id="mainNavbar">
                     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
                         <li className="nav-item">
                             <NavLink className="nav-link" to="/" end>Movies</NavLink>

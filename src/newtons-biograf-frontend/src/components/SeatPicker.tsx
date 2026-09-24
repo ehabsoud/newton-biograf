@@ -7,8 +7,8 @@ interface SeatPickerProps {
 }
 
 // Row 1 (closest to the screen) is shown as "A", row 2 as "B", and so on.
-export function rowLetter(rowNumber: number) {
-    return String.fromCharCode(64 + rowNumber);
+export function rowLetter(rowNumber: number | undefined) {
+    return rowNumber ? String.fromCharCode(64 + rowNumber) : "";
 }
 
 export function seatLabel(seat: Seat) {
