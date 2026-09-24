@@ -24,4 +24,7 @@ public class MovieDto
     [Required(ErrorMessage = "Age rating is required.")]
     [Range(0, 18, ErrorMessage = "Age rating must be between 0 and 18.")]
     public int AgeRating { get; set; }
+    
+    // Optional - set when the movie was created via TMDB search, or added/edited manually.
+    public string? PosterUrl { get; set; }
 }

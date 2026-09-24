@@ -59,6 +59,7 @@ builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<IPricingService, PricingService>();
 builder.Services.AddScoped<IShowtimeService, ShowtimeService>();
+builder.Services.AddHttpClient<ITmdbService, TmdbService>();
 
 
 // Register controllers

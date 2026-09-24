@@ -35,7 +35,7 @@ public class MovieService : IMovieService
 
     public async Task<MovieDto> CreateMovieAsync(MovieDto dto)
     {
-        var movie = new Movie(0, dto.Title, dto.Description, dto.Genre, dto.DurationMinutes, dto.AgeRating);
+        var movie = new Movie(0, dto.Title, dto.Description, dto.Genre, dto.DurationMinutes, dto.AgeRating, dto.PosterUrl);
         await _repository.AddAsync(movie);
         await _repository.SaveChangesAsync();
         return ToDto(movie);
@@ -51,6 +51,7 @@ public class MovieService : IMovieService
         movie.Genre = dto.Genre;
         movie.DurationMinutes = dto.DurationMinutes;
         movie.AgeRating = dto.AgeRating;
+        movie.PosterUrl = dto.PosterUrl;
 
         _repository.Update(movie);
         await _repository.SaveChangesAsync();
@@ -73,6 +74,7 @@ public class MovieService : IMovieService
         Description = movie.Description,
         DurationMinutes = movie.DurationMinutes,
         Genre = movie.Genre,
-        AgeRating = movie.AgeRating
+        AgeRating = movie.AgeRating,
+        PosterUrl = movie.PosterUrl
     };
 }
