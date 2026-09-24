@@ -20,7 +20,7 @@ public class MovieServiceTests
         var dto = new MovieDto
         {
             Title = "Test Film",
-            Description = "En testfilm",
+            Description = "A test movie",
             Genre = "Action",
             DurationMinutes = 120,
             AgeRating = 15
@@ -39,7 +39,7 @@ public class MovieServiceTests
     [Fact]
     public async Task GetMovieByIdAsync_WithExistingId_ReturnsMovie()
     {
-        var movie = new Movie(1, "Befintlig Film", "Beskrivning", "Drama", 100, 11);
+        var movie = new Movie(1, "Existing Movie", "Description", "Drama", 100, 11);
 
         var repositoryMock = new Mock<ICinemaRepository<Movie>>();
         repositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);
@@ -49,7 +49,7 @@ public class MovieServiceTests
         var result = await movieService.GetMovieByIdAsync(1);
 
         Assert.NotNull(result);
-        Assert.Equal("Befintlig Film", result!.Title);
+        Assert.Equal("Existing Movie", result!.Title);
         Assert.Equal("Drama", result.Genre);
     }
 
@@ -69,7 +69,7 @@ public class MovieServiceTests
     [Fact]
     public async Task UpdateMovieAsync_WithExistingId_UpdatesAndReturnsMovie()
     {
-        var existingMovie = new Movie(1, "Gammal Titel", "Gammal beskrivning", "Komedi", 90, 7);
+        var existingMovie = new Movie(1, "Old Title", "Old description", "Comedy", 90, 7);
 
         var repositoryMock = new Mock<ICinemaRepository<Movie>>();
         repositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(existingMovie);
@@ -79,8 +79,8 @@ public class MovieServiceTests
 
         var dto = new MovieDto
         {
-            Title = "Ny Titel",
-            Description = "Ny beskrivning",
+            Title = "New Title",
+            Description = "New description",
             Genre = "Thriller",
             DurationMinutes = 110,
             AgeRating = 15
@@ -89,7 +89,7 @@ public class MovieServiceTests
         var result = await movieService.UpdateMovieAsync(1, dto);
 
         Assert.NotNull(result);
-        Assert.Equal("Ny Titel", result!.Title);
+        Assert.Equal("New Title", result!.Title);
         Assert.Equal("Thriller", result.Genre);
         Assert.Equal(110, result.DurationMinutes);
         Assert.Equal(15, result.AgeRating);
@@ -105,7 +105,7 @@ public class MovieServiceTests
 
         var movieService = new MovieService(repositoryMock.Object);
 
-        var dto = new MovieDto { Title = "Titel", Description = "Beskrivning", Genre = "Genre", DurationMinutes = 100, AgeRating = 12 };
+        var dto = new MovieDto { Title = "Title", Description = "Description", Genre = "Genre", DurationMinutes = 100, AgeRating = 12 };
 
         var result = await movieService.UpdateMovieAsync(99, dto);
 
@@ -117,7 +117,7 @@ public class MovieServiceTests
     [Fact]
     public async Task DeleteMovieAsync_WithExistingId_DeletesAndReturnsTrue()
     {
-        var movie = new Movie(1, "Film Att Ta Bort", "Beskrivning", "Skräck", 95, 15);
+        var movie = new Movie(1, "Movie To Delete", "Description", "Horror", 95, 15);
 
         var repositoryMock = new Mock<ICinemaRepository<Movie>>();
         repositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);

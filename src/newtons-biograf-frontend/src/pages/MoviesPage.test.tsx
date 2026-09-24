@@ -31,6 +31,7 @@ describe("MoviesPage", () => {
                 durationMinutes: 148,
                 genre: "Sci-Fi",
                 ageRating: 15,
+                posterUrl: null,
             },
             {
                 id: 2,
@@ -39,6 +40,7 @@ describe("MoviesPage", () => {
                 durationMinutes: 88,
                 genre: "Animation",
                 ageRating: 7,
+                posterUrl: null,
             },
         ]);
 
