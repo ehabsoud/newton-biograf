@@ -23,7 +23,6 @@ export default function Navbar() {
     useEffect(() => {
         setMenuOpen(false);
     }, [location.key]);
-    const isStaffOrAdmin = role === "Admin" || role === "Staff";
     const [showAccountModal, setShowAccountModal] = useState(false);
 
     const handleLogout = () => {
@@ -56,11 +55,11 @@ export default function Navbar() {
                         </li>
                         <li className="nav-item"><NavLink className="nav-link" to="/showtimes">Showtimes</NavLink></li>
                         <li className="nav-item"><NavLink className="nav-link" to="/profile">My bookings</NavLink></li>
-                        {isStaffOrAdmin && (
-                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes">Manage showtimes</NavLink></li>
+                        {role === "Admin" && (
+                            <li className="nav-item"><NavLink className="nav-link" to="/admin" end>Admin Dashboard</NavLink></li>
                         )}
-                        {isStaffOrAdmin && (
-                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes-overview">Showtimes overview</NavLink></li>
+                        {role === "Staff" && (
+                            <li className="nav-item"><NavLink className="nav-link" to="/admin/showtimes">Showtime Management</NavLink></li>
                         )}
                     </ul>
 

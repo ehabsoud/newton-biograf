@@ -19,7 +19,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
 
     // ---- helpers ----
 
-    private static object ValidAuditorium(string name = "Test Salong", int capacity = 4) => new
+    private static object ValidAuditorium(string name = "Test Auditorium", int capacity = 4) => new
     {
         name,
         capacity,
@@ -97,13 +97,13 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Admin_CanReadAuditoriumById_WithItsSeats()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Läs-salong");
+        var id = await CreateAuditoriumAsAdminAsync("Reading Hall");
 
         var response = await admin.GetAsync($"/api/auditoriums/{id}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal("Läs-salong", body.GetProperty("name").GetString());
+        Assert.Equal("Reading Hall", body.GetProperty("name").GetString());
         Assert.Equal(4, body.GetProperty("capacity").GetInt32());
         Assert.Equal(4, body.GetProperty("seats").GetArrayLength());
     }
@@ -138,7 +138,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     {
         var admin = await _factory.CreateAdminClientAsync();
 
-        var response = await admin.PostAsJsonAsync("/api/auditoriums", ValidAuditorium("Ny salong", 4));
+        var response = await admin.PostAsJsonAsync("/api/auditoriums", ValidAuditorium("New Auditorium", 4));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -147,7 +147,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
 
         var saved = await _factory.QueryDbAsync(db =>
             db.Auditoriums.Include(a => a.Seats).SingleAsync(a => a.Id == id));
-        Assert.Equal("Ny salong", saved.Name);
+        Assert.Equal("New Auditorium", saved.Name);
         Assert.Equal(4, saved.Capacity);
         Assert.Equal(4, saved.Seats.Count);
         Assert.Equal(2, saved.Seats.Count(s => s.SeatType == "Standard"));
@@ -164,7 +164,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
 
         var response = await admin.PostAsJsonAsync("/api/auditoriums", new
         {
-            name = "Fel sätestyp",
+            name = "Invalid seat type",
             capacity = 1,
             seats = new[] { new { rowNumber = 1, seatNumber = 1, type = "Balcony" } }
         });
@@ -178,12 +178,12 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     {
         new object[] { "empty name", new { name = "", capacity = 10, seats = Array.Empty<object>() } },
         new object[] { "name too long", new { name = new string('x', 101), capacity = 10, seats = Array.Empty<object>() } },
-        new object[] { "capacity zero", new { name = "Salong", capacity = 0, seats = Array.Empty<object>() } },
-        new object[] { "negative capacity", new { name = "Salong", capacity = -5, seats = Array.Empty<object>() } },
-        new object[] { "capacity above 1000", new { name = "Salong", capacity = 1001, seats = Array.Empty<object>() } },
-        new object[] { "row number zero", new { name = "Salong", capacity = 1, seats = new[] { new { rowNumber = 0, seatNumber = 1, type = "Standard" } } } },
-        new object[] { "seat number zero", new { name = "Salong", capacity = 1, seats = new[] { new { rowNumber = 1, seatNumber = 0, type = "Standard" } } } },
-        new object[] { "missing seat type", new { name = "Salong", capacity = 1, seats = new[] { new { rowNumber = 1, seatNumber = 1, type = "" } } } },
+        new object[] { "capacity zero", new { name = "Auditorium", capacity = 0, seats = Array.Empty<object>() } },
+        new object[] { "negative capacity", new { name = "Auditorium", capacity = -5, seats = Array.Empty<object>() } },
+        new object[] { "capacity above 1000", new { name = "Auditorium", capacity = 1001, seats = Array.Empty<object>() } },
+        new object[] { "row number zero", new { name = "Auditorium", capacity = 1, seats = new[] { new { rowNumber = 0, seatNumber = 1, type = "Standard" } } } },
+        new object[] { "seat number zero", new { name = "Auditorium", capacity = 1, seats = new[] { new { rowNumber = 1, seatNumber = 0, type = "Standard" } } } },
+        new object[] { "missing seat type", new { name = "Auditorium", capacity = 1, seats = new[] { new { rowNumber = 1, seatNumber = 1, type = "" } } } },
     };
 
     [Theory]
@@ -206,11 +206,11 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Admin_CanUpdateAuditorium_AndTheChangesAreSavedAndSeatsReplaced()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Före");
+        var id = await CreateAuditoriumAsAdminAsync("Before");
 
         var response = await admin.PutAsJsonAsync($"/api/auditoriums/{id}", new
         {
-            name = "Efter",
+            name = "After",
             capacity = 2,
             seats = new[]
             {
@@ -223,7 +223,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
 
         var saved = await _factory.QueryDbAsync(db =>
             db.Auditoriums.Include(a => a.Seats).SingleAsync(a => a.Id == id));
-        Assert.Equal("Efter", saved.Name);
+        Assert.Equal("After", saved.Name);
         Assert.Equal(2, saved.Capacity);
         Assert.Equal(2, saved.Seats.Count);
         Assert.All(saved.Seats, s => Assert.Equal("VIP", s.SeatType));
@@ -237,11 +237,11 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Update_WithInvalidSeatType_ReturnsBadRequestAndKeepsTheOldData()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Oförändrad");
+        var id = await CreateAuditoriumAsAdminAsync("Unchanged");
 
         var response = await admin.PutAsJsonAsync($"/api/auditoriums/{id}", new
         {
-            name = "Ska inte sparas",
+            name = "Should Not Be Saved",
             capacity = 1,
             seats = new[] { new { rowNumber = 1, seatNumber = 1, type = "Balcony" } }
         });
@@ -249,7 +249,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var saved = await _factory.QueryDbAsync(db =>
             db.Auditoriums.Include(a => a.Seats).SingleAsync(a => a.Id == id));
-        Assert.Equal("Oförändrad", saved.Name);
+        Assert.Equal("Unchanged", saved.Name);
         Assert.Equal(4, saved.Seats.Count);
     }
 
@@ -259,14 +259,14 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     {
         _ = scenario;
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Behålls");
+        var id = await CreateAuditoriumAsAdminAsync("Retained");
 
         var response = await admin.PutAsJsonAsync($"/api/auditoriums/{id}", payload);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var saved = await _factory.QueryDbAsync(db =>
             db.Auditoriums.Include(a => a.Seats).SingleAsync(a => a.Id == id));
-        Assert.Equal("Behålls", saved.Name);
+        Assert.Equal("Retained", saved.Name);
         Assert.Equal(4, saved.Capacity);
         Assert.Equal(4, saved.Seats.Count);
     }
@@ -287,7 +287,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Admin_CanDeleteAuditoriumWithoutShowtimes_AndItsSeatsAreRemovedToo()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Ska bort");
+        var id = await CreateAuditoriumAsAdminAsync("To Be Deleted");
 
         var response = await admin.DeleteAsync($"/api/auditoriums/{id}");
 
@@ -301,7 +301,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Delete_OfAuditoriumWithShowtimeWithoutBookings_IsBlockedWithClearMessage()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Har visning");
+        var id = await CreateAuditoriumAsAdminAsync("Has Showtime");
         var showtimeId = await SeedShowtimeAsync(id);
 
         var response = await admin.DeleteAsync($"/api/auditoriums/{id}");
@@ -319,7 +319,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Delete_OfAuditoriumWithShowtimeWithBookings_IsBlockedAndKeepsShowtimeAndBookings()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Har bokning");
+        var id = await CreateAuditoriumAsAdminAsync("Has Booking");
         var showtimeId = await SeedShowtimeAsync(id);
         await SeedBookingAsync(showtimeId);
 
@@ -348,7 +348,7 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
     public async Task Delete_BecomesPossibleOnceTheShowtimesAreRemoved()
     {
         var admin = await _factory.CreateAdminClientAsync();
-        var id = await CreateAuditoriumAsAdminAsync("Tömd salong");
+        var id = await CreateAuditoriumAsAdminAsync("Emptied Auditorium");
         var showtimeId = await SeedShowtimeAsync(id);
         Assert.Equal(HttpStatusCode.Conflict, (await admin.DeleteAsync($"/api/auditoriums/{id}")).StatusCode);
 
@@ -393,32 +393,32 @@ public class AuditoriumsApiTests : IClassFixture<CinemaApiFactory>
         var client = await CreateClientForCallerAsync(caller);
         var before = await CountAuditoriumsAsync();
 
-        var response = await client.PostAsJsonAsync("/api/auditoriums", ValidAuditorium("Otillåten"));
+        var response = await client.PostAsJsonAsync("/api/auditoriums", ValidAuditorium("Unauthorized"));
 
         Assert.Equal(expected, response.StatusCode);
         Assert.Equal(before, await CountAuditoriumsAsync());
-        Assert.False(await _factory.QueryDbAsync(db => db.Auditoriums.AnyAsync(a => a.Name == "Otillåten")));
+        Assert.False(await _factory.QueryDbAsync(db => db.Auditoriums.AnyAsync(a => a.Name == "Unauthorized")));
     }
 
     [Theory]
     [MemberData(nameof(DeniedCallers))]
     public async Task Update_IsDeniedForNonAdmins_AndChangesNothing(string caller, HttpStatusCode expected)
     {
-        var id = await CreateAuditoriumAsAdminAsync("Skyddad salong");
+        var id = await CreateAuditoriumAsAdminAsync("Protected Auditorium");
         var client = await CreateClientForCallerAsync(caller);
 
-        var response = await client.PutAsJsonAsync($"/api/auditoriums/{id}", ValidAuditorium("Ändrad av obehörig", 4));
+        var response = await client.PutAsJsonAsync($"/api/auditoriums/{id}", ValidAuditorium("Changed By Unauthorized", 4));
 
         Assert.Equal(expected, response.StatusCode);
         var saved = await _factory.QueryDbAsync(db => db.Auditoriums.SingleAsync(a => a.Id == id));
-        Assert.Equal("Skyddad salong", saved.Name);
+        Assert.Equal("Protected Auditorium", saved.Name);
     }
 
     [Theory]
     [MemberData(nameof(DeniedCallers))]
     public async Task Delete_IsDeniedForNonAdmins_AndDeletesNothing(string caller, HttpStatusCode expected)
     {
-        var id = await CreateAuditoriumAsAdminAsync("Skyddad från radering");
+        var id = await CreateAuditoriumAsAdminAsync("Protected From Deletion");
         var client = await CreateClientForCallerAsync(caller);
 
         var response = await client.DeleteAsync($"/api/auditoriums/{id}");

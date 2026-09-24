@@ -29,9 +29,9 @@ public static class DbInitializer
         // Test users, one per role
         var admin = new User
         {
-            UserName = "admin@newtonsbiograf.se",
-            Email = "admin@newtonsbiograf.se",
-            FullName = "Admin Adminsson",
+            UserName = "admin@newtonsbiograf.com",
+            Email = "admin@newtonsbiograf.com",
+            FullName = "Admin Adminson",
             EmailConfirmed = true
         };
         await userManager.CreateAsync(admin, "Admin123!");
@@ -39,22 +39,22 @@ public static class DbInitializer
 
         var staff = new User
         {
-            UserName = "personal@newtonsbiograf.se",
-            Email = "personal@newtonsbiograf.se",
-            FullName = "Pernilla Personal",
+            UserName = "staff@newtonsbiograf.com",
+            Email = "staff@newtonsbiograf.com",
+            FullName = "Sam Staff",
             EmailConfirmed = true
         };
-        await userManager.CreateAsync(staff, "Personal123!");
+        await userManager.CreateAsync(staff, "Staff123!");
         await userManager.AddToRoleAsync(staff, UserRoles.Staff);
 
         var customer = new User
         {
-            UserName = "kund@newtonsbiograf.se",
-            Email = "kund@newtonsbiograf.se",
-            FullName = "Kalle Kund",
+            UserName = "customer@newtonsbiograf.com",
+            Email = "customer@newtonsbiograf.com",
+            FullName = "Chris Customer",
             EmailConfirmed = true
         };
-        await userManager.CreateAsync(customer, "Kund123!");
+        await userManager.CreateAsync(customer, "Customer123!");
         await userManager.AddToRoleAsync(customer, UserRoles.Customer);
         
         // Movies

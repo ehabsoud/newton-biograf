@@ -13,8 +13,8 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task CreateShowtimeAsync_WithValidData_SavesAndReturnsShowtime()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
-        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Test Auditorium", Capacity = 50 };
 
         var showtimeRepositoryMock = new Mock<ICinemaRepository<Showtime>>();
         showtimeRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<Showtime, object>>[]>()))
@@ -84,7 +84,7 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task CreateShowtimeAsync_WithNonExistentAuditorium_ThrowsArgumentException()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
 
         var movieRepositoryMock = new Mock<ICinemaRepository<Movie>>();
         movieRepositoryMock.Setup(r => r.GetByIdAsync(1)).ReturnsAsync(movie);
@@ -115,8 +115,8 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task CreateShowtimeAsync_WithOverlappingShowtime_ThrowsInvalidOperationException()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
-        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Test Auditorium", Capacity = 50 };
 
         var existingShowtime = new Showtime
         {
@@ -161,8 +161,8 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task UpdateShowtimeAsync_WithValidData_SavesAndReturnsUpdatedShowtime()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
-        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Test Auditorium", Capacity = 50 };
 
         var existingShowtime = new Showtime
         {
@@ -285,7 +285,7 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task UpdateShowtimeAsync_WithNonExistentAuditorium_ThrowsArgumentException()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
 
         var existingShowtime = new Showtime
         {
@@ -327,8 +327,8 @@ public class ShowtimeServiceTests
     [Fact]
     public async Task UpdateShowtimeAsync_WithOverlappingShowtime_ThrowsInvalidOperationException()
     {
-        var movie = new Movie(1, "Test Film", "Beskrivning", "Action", 120, 15);
-        var auditorium = new Auditorium { Id = 1, Name = "Salong 1", Capacity = 50 };
+        var movie = new Movie(1, "Test Movie", "Description", "Action", 120, 15);
+        var auditorium = new Auditorium { Id = 1, Name = "Test Auditorium", Capacity = 50 };
 
         var existingShowtime = new Showtime
         {

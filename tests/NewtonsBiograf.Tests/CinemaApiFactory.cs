@@ -16,12 +16,12 @@ namespace NewtonsBiograf.Tests;
 // (admin/staff/customer users plus DbInitializer's movies, auditoriums and showtimes).
 public class CinemaApiFactory : WebApplicationFactory<Program>
 {
-    public const string AdminEmail = "admin@newtonsbiograf.se";
+    public const string AdminEmail = "admin@newtonsbiograf.com";
     public const string AdminPassword = "Admin123!";
-    public const string StaffEmail = "personal@newtonsbiograf.se";
-    public const string StaffPassword = "Personal123!";
-    public const string CustomerEmail = "kund@newtonsbiograf.se";
-    public const string CustomerPassword = "Kund123!";
+    public const string StaffEmail = "staff@newtonsbiograf.com";
+    public const string StaffPassword = "Staff123!";
+    public const string CustomerEmail = "customer@newtonsbiograf.com";
+    public const string CustomerPassword = "Customer123!";
 
     // The in-memory database only lives as long as this connection stays open.
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
