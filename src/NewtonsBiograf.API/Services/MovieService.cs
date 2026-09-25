@@ -35,9 +35,28 @@ public class MovieService : IMovieService
 
     public async Task<MovieDto> CreateMovieAsync(MovieDto dto)
     {
-        var movie = new Movie(0, dto.Title, dto.Description, dto.Genre, dto.DurationMinutes, dto.AgeRating, dto.PosterUrl);
+        // Prevent duplicate movies regardless of title casing.
+        var existingMovies = await _repository.FindAsync(movie =>
+            movie.Title.ToLower() == dto.Title.ToLower());
+
+        if (existingMovies.Any())
+        {
+            throw new InvalidOperationException(
+                $"A movie with the title '{dto.Title}' already exists.");
+        }
+
+        var movie = new Movie(
+            0,
+            dto.Title,
+            dto.Description,
+            dto.Genre,
+            dto.DurationMinutes,
+            dto.AgeRating,
+            dto.PosterUrl);
+
         await _repository.AddAsync(movie);
         await _repository.SaveChangesAsync();
+
         return ToDto(movie);
     }
 

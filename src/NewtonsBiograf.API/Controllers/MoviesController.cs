@@ -36,8 +36,20 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateMovie([FromBody] MovieDto dto)
     {
-        var created = await _movieService.CreateMovieAsync(dto);
-        return CreatedAtAction(nameof(GetMovieById), new { id = created.Id }, created);
+        try
+        {
+            var created = await _movieService.CreateMovieAsync(dto);
+
+            return CreatedAtAction(
+                nameof(GetMovieById),
+                new { id = created.Id },
+                created);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Business rule violations are returned as conflicts to the client.
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]
