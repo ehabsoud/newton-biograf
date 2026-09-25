@@ -56,9 +56,19 @@ public class MoviesController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateMovie(int id, [FromBody] MovieDto dto)
     {
-        var updated = await _movieService.UpdateMovieAsync(id, dto);
-        if (updated == null) return NotFound();
-        return Ok(updated);
+        try
+        {
+            var updated = await _movieService.UpdateMovieAsync(id, dto);
+
+            if (updated == null) return NotFound();
+
+            return Ok(updated);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Business rule violations are returned as conflicts to the client.
+            return Conflict(new { message = ex.Message });
+        }
     }
 
     [Authorize(Roles = "Admin")]

@@ -65,6 +65,17 @@ public class MovieService : IMovieService
         var movie = await _repository.GetByIdAsync(id);
         if (movie is null) return null;
 
+        // Prevent renaming a movie to a title already used by another movie.
+        var existingMovies = await _repository.FindAsync(existingMovie =>
+            existingMovie.Id != id &&
+            existingMovie.Title.ToLower() == dto.Title.ToLower());
+
+        if (existingMovies.Any())
+        {
+            throw new InvalidOperationException(
+                $"A movie with the title '{dto.Title}' already exists.");
+        }
+
         movie.Title = dto.Title;
         movie.Description = dto.Description;
         movie.Genre = dto.Genre;
