@@ -48,6 +48,7 @@ public class ShowtimeService : IShowtimeService
             var existingStart = existing.StartTime;
             var existingEnd = existing.StartTime.AddMinutes(existing.Movie.DurationMinutes);
             
+            // Two time intervals overlap if and only if each one starts before the other ends.
             bool overlaps = newStart < existingEnd && existingStart < newEnd;
             if (overlaps) 
                 throw new InvalidOperationException($"This showtime overlaps with an existing showtime in auditorium {dto.AuditoriumId}");        }
@@ -108,6 +109,7 @@ public class ShowtimeService : IShowtimeService
             var existingStart = existing.StartTime;
             var existingEnd = existing.StartTime.AddMinutes(existing.Movie.DurationMinutes);
 
+            // Two time intervals overlap if and only if each one starts before the other ends.
             bool overlaps = newStart < existingEnd && existingStart < newEnd;
             if (overlaps)
                 throw new InvalidOperationException($"This showtime overlaps with an existing showtime in auditorium {dto.AuditoriumId}");
