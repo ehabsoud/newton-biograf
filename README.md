@@ -41,7 +41,7 @@ Workflow for each change:
 If a merge conflict occurs, it is the responsibility of the branch owner to resolve it locally before pushing — never push unresolved conflicts or force-push over someone else's work.
 
 ### Commit messages
-We use Conventional Commits. Format: `<type>: <short description in imperative form>`
+We use [Conventional Commits](https://www.conventionalcommits.org/). Format: `<type>: <short description in imperative form>`
 
 | Type | Used for |
 |---|---|
