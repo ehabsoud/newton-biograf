@@ -108,6 +108,9 @@ public class BookingService
 
         await _bookingRepository.AddAsync(booking);
 
+        // Acts as the final safety net against a race condition: two customers could pass
+        // the earlier in-memory seat-availability check at nearly the same time, but the
+        // database's unique constraint on booked seats will reject the second save.
         try
         {
             await _bookingRepository.SaveChangesAsync();
