@@ -15,6 +15,7 @@ export interface BookingDetails {
     showtimeStartTime: string;
     seats: {
         seatId: number;
+        rowNumber: number;
         seatNumber: string;
         seatType: string;
         price: number;
@@ -86,6 +87,7 @@ export async function cancelBooking(
 
 export interface Seat {
     id: number;
+    rowNumber: number;
     seatNumber: string;
     seatType: string;
     isAvailable: boolean;
@@ -99,6 +101,7 @@ export interface BookingConfirmation {
     showtimeId: number;
     seats: {
         seatId: number;
+        rowNumber: number;
         seatNumber: string;
         seatType: string;
         price: number;

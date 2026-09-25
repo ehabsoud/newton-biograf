@@ -139,3 +139,77 @@ export interface StaffMember {
   
     return response.json();
   }
+
+// ---- Change password (any authenticated role) ----
+export interface ChangePasswordRequest {
+    currentPassword: string;
+    newPassword: string;
+}
+
+export async function changePassword(
+    data: ChangePasswordRequest,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<void> {
+    const response = await apiFetch(
+        "/auth/change-password",
+        {
+            method: "POST",
+            body: JSON.stringify(data),
+        },
+        token,
+        onSessionExpired
+    );
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        const errorMessage = Array.isArray(errorData)
+            ? errorData.map((err: any) => err.description).join(" ")
+            : errorData?.message || "Failed to change password.";
+        throw new Error(errorMessage);
+    }
+}
+
+// ---- Delete own account (customer only) ----
+export async function deleteAccount(
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<void> {
+    const response = await apiFetch(
+        "/auth/account",
+        { method: "DELETE" },
+        token,
+        onSessionExpired
+    );
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to delete account.");
+    }
+}
+
+// ---- Delete a staff or customer account by email (admin only) ----
+export interface DeleteUserRequest {
+    email: string;
+}
+
+export async function deleteUser(
+    data: DeleteUserRequest,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<void> {
+    const response = await apiFetch(
+        "/auth/users",
+        {
+            method: "DELETE",
+            body: JSON.stringify(data),
+        },
+        token,
+        onSessionExpired
+    );
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || "Failed to delete account.");
+    }
+}

@@ -1,0 +1,452 @@
+/* Dark theme with blue accents, on top of Bootstrap's dark mode (data-bs-theme="dark") */
+[data-bs-theme="dark"] {
+    --nb-blue: #3b82f6;
+    --nb-blue-hover: #2563eb;
+    --nb-blue-rgb: 59, 130, 246;
+    --nb-surface: #111827;
+
+    --bs-body-bg: #0b0f19;
+    --bs-body-color: #e5e7eb;
+    --bs-primary: var(--nb-blue);
+    --bs-primary-rgb: var(--nb-blue-rgb);
+    --bs-link-color: #60a5fa;
+    --bs-link-color-rgb: 96, 165, 250;
+    --bs-link-hover-color: #93c5fd;
+    --bs-link-hover-color-rgb: 147, 197, 253;
+    --bs-border-color: #1f2937;
+}
+
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-bg: var(--nb-blue);
+    --bs-btn-border-color: var(--nb-blue);
+    --bs-btn-hover-bg: var(--nb-blue-hover);
+    --bs-btn-hover-border-color: var(--nb-blue-hover);
+    --bs-btn-active-bg: var(--nb-blue-hover);
+    --bs-btn-active-border-color: var(--nb-blue-hover);
+    --bs-btn-focus-shadow-rgb: var(--nb-blue-rgb);
+}
+
+/* ---- Navbar ---- */
+.nb-navbar {
+    background-color: var(--nb-surface);
+    border-bottom: 1px solid rgba(var(--nb-blue-rgb), 0.25);
+}
+
+.nb-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.nb-navbar .navbar-brand i {
+    color: var(--nb-blue);
+}
+
+.nb-navbar .nav-link {
+    --bs-nav-link-color: #cbd5e1;
+    --bs-nav-link-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    position: relative;
+}
+
+.nb-navbar .nav-link.active::after {
+    content: "";
+    position: absolute;
+    left: var(--bs-navbar-nav-link-padding-x);
+    right: var(--bs-navbar-nav-link-padding-x);
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background-color: var(--nb-blue);
+}
+
+.nb-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 2px solid rgba(var(--nb-blue-rgb), 0.6);
+    background: linear-gradient(135deg, var(--nb-blue), #1e3a8a);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.nb-avatar:hover,
+.nb-avatar:focus-visible,
+.nb-avatar.show {
+    border-color: #93c5fd;
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.35);
+}
+
+.nb-avatar::after {
+    display: none; /* hide Bootstrap's dropdown caret */
+}
+
+/* ---- Login / register ---- */
+.nb-auth-page {
+    position: relative;
+    min-height: calc(100vh - 57px); /* minus navbar height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-size: cover;
+    background-position: center;
+}
+
+.nb-auth-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.75), rgba(11, 15, 25, 0.92));
+}
+
+.nb-auth-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background-color: rgba(17, 24, 39, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.25);
+    border-radius: 1rem;
+}
+
+.nb-auth-icon {
+    width: 56px;
+    height: 56px;
+    margin-inline: auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--nb-blue), #1e3a8a);
+}
+
+.nb-auth-card .form-control {
+    background-color: #0b0f19;
+}
+
+.nb-auth-card .form-control:focus {
+    border-color: var(--nb-blue);
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.25);
+}
+
+.nb-auth-card .form-floating > label::after {
+    background-color: transparent !important; /* avoid light box behind floating label */
+}
+
+/* ---- Modal ---- */
+.nb-modal {
+    background-color: var(--nb-surface);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.25);
+}
+
+.nb-modal .form-control:focus {
+    border-color: var(--nb-blue);
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.25);
+}
+
+/* ---- Movie cards (admin) ---- */
+.nb-movie-card {
+    background-color: var(--nb-surface);
+    border-color: var(--bs-border-color);
+    transition: border-color 0.15s;
+}
+
+.nb-movie-card:hover {
+    border-color: rgba(var(--nb-blue-rgb), 0.5);
+}
+
+.nb-movie-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #93c5fd;
+    background-color: rgba(var(--nb-blue-rgb), 0.12);
+}
+
+.nb-badge {
+    font-weight: 500;
+    color: #bfdbfe;
+    background-color: rgba(var(--nb-blue-rgb), 0.15);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.3);
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+.nb-showtime-time {
+    min-width: 4rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #93c5fd;
+}
+
+/* ---- Booking page ---- */
+.nb-panel {
+    background-color: var(--nb-surface);
+    border-color: var(--bs-border-color);
+}
+
+@media (min-width: 992px) {
+    .nb-summary {
+        position: sticky;
+        top: 80px; /* below the sticky navbar */
+    }
+}
+
+/* ---- Seat picker ---- */
+.nb-seat-picker {
+    --seat-size: 36px;
+    --seat-gap: 8px;
+    overflow-x: auto;
+}
+
+@media (max-width: 575.98px) {
+    .nb-seat-picker {
+        --seat-size: 24px;
+        --seat-gap: 4px;
+    }
+
+    .nb-seat-picker .nb-row-label {
+        width: 0.9rem;
+    }
+
+    .nb-seat {
+        font-size: 0.62rem;
+        border-radius: 6px 6px 3px 3px;
+    }
+}
+
+.nb-screen {
+    position: relative;
+    height: 36px;
+    margin: 0 auto 2rem;
+    max-width: 480px;
+    border-top: 4px solid var(--nb-blue);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(180deg, rgba(var(--nb-blue-rgb), 0.25), transparent);
+    box-shadow: 0 -6px 24px rgba(var(--nb-blue-rgb), 0.35);
+    text-align: center;
+}
+
+.nb-screen span {
+    position: relative;
+    top: 10px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #93c5fd;
+}
+
+.nb-seat-rows {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--seat-gap);
+    min-width: max-content;
+    margin: 0 auto;
+}
+
+.nb-seat-row {
+    display: flex;
+    align-items: center;
+    gap: var(--seat-gap);
+}
+
+.nb-row-label {
+    width: 1.25rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+
+.nb-seat {
+    width: var(--seat-size);
+    height: var(--seat-size);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px 8px 4px 4px; /* rounded backrest */
+    transition: background-color 0.12s, border-color 0.12s, transform 0.12s;
+}
+
+.nb-seat:not(:disabled):hover {
+    border-color: var(--nb-blue);
+    transform: translateY(-2px);
+}
+
+.nb-seat:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.nb-seat-vip {
+    color: #fde68a;
+    background-color: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.55);
+}
+
+.nb-seat-vip:not(:disabled):hover {
+    border-color: #f59e0b;
+}
+
+.nb-seat-selected,
+.nb-seat-vip.nb-seat-selected {
+    color: #fff;
+    background-color: var(--nb-blue);
+    border-color: #93c5fd;
+    box-shadow: 0 0 12px rgba(var(--nb-blue-rgb), 0.55);
+}
+
+.nb-seat-booked,
+.nb-seat-vip.nb-seat-booked {
+    color: #94a3b8;
+    background-color: rgba(148, 163, 184, 0.12);
+    border: 1px dashed #475569;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.nb-seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+.nb-seat-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.nb-seat-sample {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px 5px 2px 2px;
+    box-shadow: none;
+}
+
+/* ---- Movies page ---- */
+.nb-movie-search {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background-color: var(--nb-surface);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.nb-movie-search:focus-within {
+    border-color: var(--nb-blue);
+    box-shadow: 0 0 0 0.2rem rgba(var(--nb-blue-rgb), 0.15);
+}
+
+.nb-movie-search .input-group-text {
+    color: #93c5fd;
+    background-color: var(--nb-surface);
+    border: 0;
+}
+
+.nb-movie-search .form-control {
+    color: var(--bs-body-color);
+    background-color: var(--nb-surface);
+    border: 0;
+    box-shadow: none;
+}
+
+.nb-movie-search .form-control::placeholder {
+    color: #94a3b8;
+}
+
+.nb-movie-search .form-control:focus {
+    background-color: var(--nb-surface);
+    box-shadow: none;
+}
+
+/* ---- My bookings ---- */
+.nb-date-tile {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    color: #93c5fd;
+    background-color: rgba(var(--nb-blue-rgb), 0.12);
+    border: 1px solid rgba(var(--nb-blue-rgb), 0.3);
+    line-height: 1.1;
+}
+
+.nb-date-month {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.nb-date-day {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.nb-booking-past {
+    opacity: 0.65;
+}
+
+
+/* ---- Booking details (ticket) ---- */
+.nb-ticket {
+    overflow: hidden;
+}
+
+/* Dashed "tear line" with half-circle cut-outs on each side, like a cinema ticket. */
+.nb-ticket-divider {
+    position: relative;
+    height: 0;
+    margin: 0 1.5rem;
+    border-top: 2px dashed var(--bs-border-color);
+}
+
+.nb-ticket-divider::before,
+.nb-ticket-divider::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: var(--bs-body-bg);
+}
+
+.nb-ticket-divider::before {
+    left: calc(-1.5rem - 12px);
+}
+
+.nb-ticket-divider::after {
+    right: calc(-1.5rem - 12px);
+}

@@ -7,6 +7,7 @@ export interface Movie {
     durationMinutes: number;
     genre: string;
     ageRating: number;
+    posterUrl: string | null;
 }
 
 export type MovieInput = Omit<Movie, "id">;
@@ -103,4 +104,32 @@ export async function deleteMovie(
     if (!response.ok) {
         throw new Error(await parseErrorMessage(response));
     }
+}
+
+// ---- Search TMDB for movies (admin only) ----
+export interface TmdbMovieResult {
+    title: string;
+    description: string;
+    posterUrl: string | null;
+    genre: string;
+    durationMinutes: number;
+}
+
+export async function searchMovies(
+    title: string,
+    token: string | null,
+    onSessionExpired?: () => void
+): Promise<TmdbMovieResult[]> {
+    const response = await apiFetch(
+        `/MovieSearch?title=${encodeURIComponent(title)}`,
+        {},
+        token,
+        onSessionExpired
+    );
+
+    if (!response.ok) {
+        throw new Error(await parseErrorMessage(response));
+    }
+
+    return response.json();
 }
