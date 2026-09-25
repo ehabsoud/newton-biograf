@@ -15,7 +15,7 @@ Newtons Biograf is a booking system for a fictional cinema with multiple auditor
 
 ## User scenarios
 
-**Customer books a ticket:** A customer logs in, searches and filters showtimes by genre, age rating, date or auditorium, selects a showtime, and books one or more seats (standard or VIP). The customer can view their bookings and booking status in their profile, and cancel a booking if needed.
+**Customer books a ticket:** A customer logs in, browses movies filtered by genre and age rating, and showtimes filtered by date or auditorium, selects a showtime, and books one or more seats (standard or VIP). The customer can view their bookings and booking status in their profile, and cancel a booking if needed.
 
 **Staff creates a showtime:** A staff member logs in and creates a new showtime by linking a movie to an auditorium and a date/time. The showtime then becomes searchable and bookable for customers.
 
